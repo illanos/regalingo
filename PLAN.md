@@ -9,7 +9,7 @@ App web en Python que corre en un portátil, que hace de servidor en la Wi-Fi de
 - **Las fotos las sube solo el organizador**, normalmente desde el portátil. Los participantes solo ven las fotos.
 - **Solo en la Wi-Fi de casa.** No hace falta acceso desde internet.
 - **Gana quien más aciertos tenga.** Si hay empate, ganan todos los empatados.
-- **El organizador también puede jugar** si trae regalo: se une con su móvil escaneando el QR, como cualquier otro participante.
+- **El organizador no juega.** Es un papel independiente: sube las fotos, gestiona la partida y ve el progreso y los resultados, pero no trae regalo ni vota. Como no juega, desde su panel puede ver de quién es cada regalo y quién ha votado qué.
 
 ## Decisiones técnicas
 
@@ -63,7 +63,7 @@ App web en Python que corre en un portátil, que hace de servidor en la Wi-Fi de
 - [ ] 2.2 Página de inicio en el portátil con la lista de regalingos guardados en la BD (solo visible desde el propio portátil, `localhost`)
 - [ ] 2.3 Panel de administración (`/admin/<admin_token>`)
 - [ ] 2.4 Generar y mostrar el QR de unión (`/r/<codigo>`), con opción de verlo a pantalla completa
-- [ ] 2.5 Ver la lista de participantes y el estado de reclamaciones y votos en tiempo casi real (refresco periódico)
+- [ ] 2.5 Ver la lista de participantes, qué regalo ha reclamado cada uno y cómo van los votos, en tiempo casi real (refresco periódico)
 - [ ] 2.6 Cambiar de estado: abrir la inscripción, abrir la votación (solo si están los X participantes y todos los regalos reclamados) y cerrarla
 
 ### Fase 3: Subida de imágenes (organizador)
