@@ -1,15 +1,55 @@
 # Plan de desarrollo de Regalingo
 
-App web en Python que corre en un portátil, que hace de servidor en la Wi-Fi de casa. El organizador crea un regalingo desde el portátil y sube una foto de cada regalo. Los participantes se unen desde el navegador del móvil escaneando un QR, reclaman su regalo y votan quién ha traído cada uno de los demás.
+App web en Python que corre en un portátil, que hace de servidor en la Wi-Fi de casa. Todos juegan en la misma habitación. El administrador lleva la partida desde el portátil; los jugadores participan desde el navegador del móvil o, si no tienen móvil, apuntando sus votos en papel.
 
-## Reglas del juego
+Es una variante de Dixit: en vez de adivinar de quién es cada carta, hay que adivinar quién ha traído cada regalo.
 
-- **Tantas personas como regalos.** Cada participante trae exactamente un regalo. Si hay X regalos, se pueden unir como máximo X personas, y la votación no se abre hasta que se hayan unido las X y cada una haya reclamado su regalo.
-- **Cada nombre se usa una sola vez al votar.** Cada participante reparte los nombres de los otros X − 1 participantes entre los otros X − 1 regalos, sin repetir ninguno. No puede votarse a sí mismo.
-- **Las fotos las sube solo el organizador**, normalmente desde el portátil. Los participantes solo ven las fotos.
-- **Solo en la Wi-Fi de casa.** No hace falta acceso desde internet.
-- **Gana quien más aciertos tenga.** Si hay empate, ganan todos los empatados.
-- **El organizador no juega.** Es un papel independiente: sube las fotos, gestiona la partida y ve el progreso y los resultados, pero no trae regalo ni vota. Como no juega, desde su panel puede ver de quién es cada regalo y quién ha votado qué.
+## Papeles
+
+- **Administrador:** crea el regalingo y lleva la partida desde el portátil. **No juega**: no trae regalo ni vota. Controla en qué fase está la partida, puede añadir regalos, da de alta a los jugadores sin móvil e introduce los votos en papel o los que falten. No ve los votos de nadie (salvo los que él mismo introduce) ni de quién es cada regalo hasta la revelación.
+- **Jugador con móvil:** se une escaneando el QR. Puede subir la foto de su regalo de forma anónima y vota desde el móvil.
+- **Jugador con papel:** lo da de alta el administrador. Apunta sus votos en un papel y el administrador los introduce.
+
+## Fases de la partida
+
+El administrador decide cuándo se pasa de una fase a la siguiente. Dentro de cada fase, cada jugador va a su ritmo.
+
+1. **Inscripción.** El administrador crea el regalingo y muestra el QR. Los jugadores con móvil se van uniendo; el administrador da de alta a los que no tienen móvil. Se van añadiendo regalos:
+   - **el administrador** sube fotos de regalos; de estos no se sabe todavía de quién son;
+   - **un jugador** sube la foto de su propio regalo de forma anónima; el regalo queda **identificado**, pero nadie lo ve hasta la revelación.
+
+   Los regalos solo se pueden añadir en esta fase. Para pasar a la siguiente tiene que haber **tantos regalos como jugadores** (sin contar al administrador).
+2. **Votación.** Al empezar, los regalos se **ordenan al azar** y se les asigna su número definitivo, el que apuntan los jugadores en papel. Cada jugador vota de quién cree que es cada regalo, **también el suyo**, para no dar pistas.
+   - Cada nombre se usa **una sola vez**. Cambiar de opinión es sencillo: si eliges un nombre que ya habías puesto en otro regalo, se mueve a este y el otro regalo queda sin voto, marcado como pendiente.
+   - Cada jugador vota a su ritmo y puede ir adelante y atrás para cambiar sus votos.
+   - Durante la votación los votos de cada jugador solo los ve ese jugador. El administrador solo ve **si falta algún voto**: qué jugadores han votado todos los regalos y a cuáles les falta alguno.
+   - El administrador introduce los votos de los jugadores en papel y puede rellenar los que falten.
+   - El administrador cierra la votación cuando está todo. Si pasa algo, puede cerrarla aunque falten votos, tras confirmar; los votos que falten cuentan como fallo.
+3. **Revelación.** El administrador va mostrando los regalos uno a uno. Si el regalo está identificado, aparece el nombre de su dueño. Si no, se pregunta en voz alta y el administrador elige el nombre entre los jugadores que aún no tienen regalo. Al revelar cada regalo, **los votos pasan a ser públicos**: se ve quién lo acertó y a quién se lo atribuyó cada uno.
+4. **Premios.** Con todos los regalos identificados se calcula la puntuación y se muestra:
+   - el **podio** con los N mejores (N configurable, 5 por defecto), revelados uno a uno para la entrega de premios;
+   - los **premios especiales**.
+
+## Puntuación
+
+Inspirada en Dixit. Para cada regalo, se cuenta cuántos jugadores, sin contar a su dueño, han acertado de quién es:
+
+- **Si nadie lo acierta**, nadie se lleva puntos por ese regalo.
+- **Los que aciertan** se llevan puntos.
+- **El dueño** se lleva la puntuación máxima si lo acierta una sola persona, y un punto menos por cada persona más que lo acierte.
+- **Los que fallan** no se llevan nada.
+
+Los valores exactos están por decidir (ver dudas). El cálculo va en un módulo aparte, con los valores configurables, para poder ajustarlo sin tocar el resto.
+
+## Premios especiales
+
+- Son para **los que votaron**, no para los dueños de los regalos.
+- No son aleatorios: salen de los votos.
+- Todos optan a ellos, pero se reparten de forma que **cada jugador se lleve al menos uno**, también como premio de consolación.
+- Los títulos son divertidos y **no evidentes**: no deben delatar que es un premio de consolación.
+- Ejemplos de criterios: quien acertó el regalo que nadie más acertó, quien más coincidió con lo que pensaba la mayoría, el que más gente pensaba que había traído un regalo que no era suyo, quien menos aciertos tuvo, etc.
+
+La lista de premios y el reparto se definen más adelante. Se programan como un catálogo de premios, cada uno con su criterio, para poder añadir y quitar premios fácilmente.
 
 ## Decisiones técnicas
 
@@ -17,32 +57,26 @@ App web en Python que corre en un portátil, que hace de servidor en la Wi-Fi de
 |---|---|---|
 | Backend | **FastAPI** + Uvicorn | Moderno, rápido, buena gestión de subida de ficheros |
 | Vistas | Plantillas **Jinja2** renderizadas en el servidor + CSS ligero (Pico.css) | Sin paso de compilación; funciona en cualquier navegador de móvil |
-| Base de datos | **SQLite** con **SQLModel**/SQLAlchemy, en `data/regalingo.db` | Un único fichero, sin instalar servidor de BD. Guarda todos los regalingos, no solo la partida en curso |
+| Tiempo real | Refresco periódico (polling cada pocos segundos) | Suficiente para una partida en casa y mucho más simple que WebSockets |
+| Base de datos | **SQLite** con **SQLModel**/SQLAlchemy, en `data/regalingo.db` | Un único fichero, sin instalar servidor de BD. Guarda todos los regalingos |
 | QR | Librería `qrcode` | Genera el PNG del QR con la URL para unirse |
-| Imágenes | Guardadas en disco (`data/uploads/`), procesadas con **Pillow** | Se reducen de tamaño y se corrige la orientación de las fotos |
-| Identidad | Sin cuentas: al unirse, cada participante recibe un token en una cookie | Rápido para una fiesta |
-| Organizador | Enlace de administración secreto, generado al crear el regalingo | Solo quien lo creó puede gestionar la partida |
-| Diseño | Panel del organizador pensado para portátil; páginas de participantes pensadas para móvil | Cada uno usa un dispositivo distinto |
+| Imágenes | Guardadas en disco (`data/uploads/`), procesadas con **Pillow** (+ `pillow-heif` para fotos de iPhone) | Se reducen de tamaño y se corrige la orientación de las fotos del móvil |
+| Identidad | Sin cuentas: al unirse, cada jugador con móvil recibe un token en una cookie | Rápido para una fiesta |
+| Administrador | Enlace de administración secreto, generado al crear el regalingo | Solo quien lo creó puede gestionar la partida |
+| Pantallas | **Panel del administrador** (controles) separado de una **pantalla de juego** sin controles, para la tele o un proyector; páginas de jugador pensadas para móvil | Lo que se proyecta no debe enseñar los controles del administrador |
 | Dependencias | `venv` + `requirements.txt` (Python 3.14) | Simple |
 
-**Red:** los participantes tienen que estar en la **misma Wi-Fi** que el portátil. El QR apunta a `http://<IP-local-del-portátil>:8000/...`. El firewall del portátil tiene que permitir conexiones a ese puerto.
+**Red:** los jugadores tienen que estar en la **misma Wi-Fi** que el portátil. El QR apunta a `http://<IP-local-del-portátil>:8000/...`. El firewall del portátil tiene que permitir conexiones a ese puerto.
 
 ## Modelo de datos
 
-- **Regalingo:** `id`, `nombre`, `codigo` (corto, para la URL de unirse), `admin_token`, `estado` (`preparacion` → `inscripcion` → `votacion` → `finalizado`), `creado_en`
-- **Regalo:** `id`, `regalingo_id`, `numero` (1..X), `foto` (ruta), `miniatura` (ruta), `descripcion` (opcional), `propietario_id` (participante que lo reclama, nulo hasta entonces; único)
-- **Participante:** `id`, `regalingo_id`, `nombre` (único dentro del regalingo), `token` (cookie), `unido_en`
-- **Voto:** `id`, `regalingo_id`, `votante_id`, `regalo_id`, `participante_votado_id`
+- **Regalingo:** `id`, `nombre`, `codigo` (corto, para la URL de unirse), `admin_token`, `estado` (`inscripcion` → `votacion` → `revelacion` → `premios` → `finalizado`), `regalo_revelando` (el que se muestra en la revelación), `top_n` (5 por defecto), `creado_en`
+- **Jugador:** `id`, `regalingo_id`, `nombre` (único dentro del regalingo), `tipo` (`movil` o `papel`), `token` (cookie; nulo en los de papel), `unido_en`
+- **Regalo:** `id`, `regalingo_id`, `numero` (nulo en la inscripción; 1..X, asignado al azar al empezar la votación), `foto`, `miniatura`, `descripcion` (opcional), `subido_por` (`admin` o `jugador`), `propietario_id` (nulo hasta que se identifica; único), `revelado` (sí/no)
+- **Voto:** `id`, `regalingo_id`, `votante_id`, `regalo_id`, `votado_id`, `introducido_por_admin` (sí/no), `actualizado_en`
   - único por (`votante`, `regalo`): un voto por regalo
-  - único por (`votante`, `participante_votado`): cada nombre se usa una sola vez
-
-## Flujo de la partida
-
-1. **Preparación** (organizador, en el portátil): crea el regalingo y sube las fotos de los X regalos. Mientras está en este estado puede añadir, cambiar o borrar fotos.
-2. **Inscripción** (organizador): cierra la lista de regalos y muestra el QR en pantalla. A partir de aquí el número de regalos queda fijo.
-3. **Unirse y reclamar** (participantes, en el móvil): escanean el QR, escriben su nombre, reciben su cookie y eligen en secreto cuál es su regalo. Un regalo solo puede tener un propietario y se admiten como máximo X participantes.
-4. **Votar**: cuando están los X participantes y los X regalos reclamados, el organizador abre la votación. Cada participante asigna un nombre distinto a cada uno de los otros X − 1 regalos.
-5. **Cerrar y revelar** (organizador): cierra la votación y se calculan los aciertos. La pantalla de resultados muestra la clasificación, el ganador o ganadores, y de quién era cada regalo.
+  - único por (`votante`, `votado`): cada nombre una sola vez
+- **Premio especial:** `id`, `regalingo_id`, `tipo`, `jugador_id`, `orden`
 
 ## Tareas
 
@@ -54,46 +88,55 @@ App web en Python que corre en un portátil, que hace de servidor en la Wi-Fi de
 - [ ] 0.5 Script o comando para arrancar el servidor escuchando en `0.0.0.0`
 
 ### Fase 1: Base de datos
-- [ ] 1.1 Modelos SQLModel (Regalingo, Regalo, Participante, Voto) con sus restricciones de unicidad
+- [ ] 1.1 Modelos SQLModel (Regalingo, Jugador, Regalo, Voto, Premio especial) con sus restricciones
 - [ ] 1.2 Creación de la BD SQLite al arrancar
-- [ ] 1.3 Tests básicos de los modelos y de las restricciones
+- [ ] 1.3 Tests de los modelos y de las restricciones
 
-### Fase 2: Crear y gestionar un regalingo (organizador)
+### Fase 2: Crear y administrar un regalingo
 - [ ] 2.1 Formulario "Nuevo regalingo" → genera `codigo` y `admin_token`
-- [ ] 2.2 Página de inicio en el portátil con la lista de regalingos guardados en la BD (solo visible desde el propio portátil, `localhost`)
-- [ ] 2.3 Panel de administración (`/admin/<admin_token>`)
-- [ ] 2.4 Generar y mostrar el QR de unión (`/r/<codigo>`), con opción de verlo a pantalla completa
-- [ ] 2.5 Ver la lista de participantes, qué regalo ha reclamado cada uno y cómo van los votos, en tiempo casi real (refresco periódico)
-- [ ] 2.6 Cambiar de estado: abrir la inscripción, abrir la votación (solo si están los X participantes y todos los regalos reclamados) y cerrarla
+- [ ] 2.2 Página de inicio en el portátil con la lista de regalingos guardados (solo visible desde el propio portátil, `localhost`)
+- [ ] 2.3 Panel de administración (`/admin/<admin_token>`) con la fase actual y el botón para pasar a la siguiente (avisando si no se cumplen las condiciones)
+- [ ] 2.4 Pantalla de juego (`/pantalla/<codigo>`) sin controles, que muestra lo que toca en cada fase
+- [ ] 2.5 QR de unión (`/r/<codigo>`), visible en la pantalla de juego durante la inscripción
+- [ ] 2.6 Ajustes del regalingo: nombre, `top_n`, valores de puntuación
 
-### Fase 3: Subida de imágenes (organizador)
-- [ ] 3.1 Subir una o varias fotos de regalos a la vez desde el panel
-- [ ] 3.2 Validar el tipo de archivo (JPEG, PNG, WebP; HEIC de iPhone si se puede con `pillow-heif`) y el tamaño máximo
-- [ ] 3.3 Procesar con Pillow: corregir la orientación EXIF, redimensionar (p. ej. máx. 1600 px) y generar miniatura
-- [ ] 3.4 Guardar con un nombre aleatorio (UUID) y servir desde `/media/...`
-- [ ] 3.5 Borrar o reemplazar la foto de un regalo y editar su descripción (solo en `preparacion`)
+### Fase 3: Inscripción
+- [ ] 3.1 Página de unión `/r/<codigo>`: formulario con el nombre → cookie con el token; si ya tiene cookie, entra directamente
+- [ ] 3.2 Alta de jugadores con papel desde el panel (solo el nombre); editar y borrar jugadores
+- [ ] 3.3 Impedir nombres duplicados
+- [ ] 3.4 Subida de fotos por el administrador (varias a la vez)
+- [ ] 3.5 Subida anónima de la foto de su regalo por el jugador desde el móvil (cámara o galería); queda identificado sin mostrar el dueño
+- [ ] 3.6 Validar el tipo de archivo (JPEG, PNG, WebP, HEIC) y el tamaño máximo; corregir la orientación EXIF, redimensionar (p. ej. máx. 1600 px) y generar miniatura; guardar con nombre UUID y servir desde `/media/...`
+- [ ] 3.7 Reemplazar o borrar fotos (el administrador cualquiera; el jugador solo la suya)
+- [ ] 3.8 Contador "N jugadores · M regalos" en vivo y aviso de lo que falta para poder empezar
 
-### Fase 4: Participantes
-- [ ] 4.1 Página de unión `/r/<codigo>`: formulario con el nombre → cookie con el token
-- [ ] 4.2 Impedir nombres duplicados dentro del mismo regalingo
-- [ ] 4.3 Si ya tiene cookie, entra directamente a su página
-- [ ] 4.4 No admitir más participantes que regalos, ni unirse fuera del estado `inscripcion`
+### Fase 4: Votación
+- [ ] 4.1 Al abrir la votación: ordenar los regalos al azar y asignarles su número
+- [ ] 4.2 Pantalla de juego: cuadrícula con todos los regalos numerados y la lista de jugadores, para que los de papel puedan apuntar
+- [ ] 4.3 Votación en el móvil: foto de cada regalo con la lista de nombres; navegación libre adelante y atrás
+- [ ] 4.4 Cambio sencillo de votos: elegir un nombre ya usado lo mueve a este regalo y deja el otro pendiente; resumen con todos los votos para revisarlos
+- [ ] 4.5 Indicador de progreso en el móvil ("has votado 5 de 10") y aviso de los regalos pendientes
+- [ ] 4.6 Cuadro de control del administrador: jugadores × regalos, marcando solo si hay voto o no, sin mostrar a quién se ha votado
+- [ ] 4.7 Introducción rápida de votos desde el panel (jugadores en papel o votos que falten): elegir jugador y rellenar un formulario con todos los regalos (número y miniatura) y un desplegable de nombres en cada uno, pensado para hacerse rápido con el teclado
+- [ ] 4.8 Validaciones en el servidor: un voto por regalo, cada nombre una vez, solo en estado `votacion`
+- [ ] 4.9 Cerrar la votación; si faltan votos, pedir confirmación
 
-### Fase 5: Reclamar regalo y votar
-- [ ] 5.1 Galería de regalos con foto; el participante marca cuál es el suyo (con confirmación). Los regalos ya reclamados no se pueden elegir
-- [ ] 5.2 Pantalla de votación: para cada uno de los otros regalos, un desplegable con los nombres de los demás; los nombres ya usados desaparecen de los otros desplegables
-- [ ] 5.3 Validaciones en el servidor: no votar su propio regalo, no votarse a sí mismo, un voto por regalo, cada nombre una sola vez, solo en estado `votacion`
-- [ ] 5.4 Permitir cambiar los votos hasta que se cierre la votación
-- [ ] 5.5 Indicador de progreso ("has votado 5 de 9")
+### Fase 5: Revelación
+- [ ] 5.1 Pantalla de revelación regalo a regalo, avanzando desde el panel
+- [ ] 5.2 Si el regalo está identificado, mostrar el nombre del dueño; si no, el administrador elige el nombre entre los jugadores que aún no tienen regalo
+- [ ] 5.3 Al revelar cada regalo, mostrar quién lo acertó y a quién se lo atribuyó cada uno
+- [ ] 5.4 Los móviles siguen la revelación y cada jugador ve si ha acertado
 
-### Fase 6: Resultados
-- [ ] 6.1 Calcular los aciertos de cada participante
-- [ ] 6.2 Clasificación con empates (varios ganadores)
-- [ ] 6.3 Pantalla de revelación en el portátil: cada regalo con la foto y su dueño (posibilidad de revelarlos uno a uno)
-- [ ] 6.4 Los participantes ven los resultados en su móvil
+### Fase 6: Puntuación y premios
+- [ ] 6.1 Módulo de puntuación separado y configurable, con tests de los casos (nadie acierta, uno acierta, varios aciertan, todos aciertan)
+- [ ] 6.2 Clasificación con empates
+- [ ] 6.3 Pantalla de podio con los N mejores, revelados de uno en uno (del puesto N al 1)
+- [ ] 6.4 Catálogo de premios especiales, cada uno con su criterio, y reparto para que cada jugador tenga al menos uno
+- [ ] 6.5 Pantalla de entrega de premios especiales, uno a uno
+- [ ] 6.6 Los jugadores ven en el móvil su puntuación, su posición y sus premios
 
 ### Fase 7: Pulido y puesta en marcha
-- [ ] 7.1 Revisar el diseño en móvil (participantes) y en portátil (organizador)
-- [ ] 7.2 Tests de extremo a extremo del flujo completo (cliente de pruebas de FastAPI)
+- [ ] 7.1 Revisar el diseño en móvil (jugadores) y en portátil o tele (administrador y pantalla de juego)
+- [ ] 7.2 Tests de extremo a extremo de una partida completa, con jugadores de móvil y de papel
 - [ ] 7.3 Instrucciones en el README: instalación, arranque, firewall, misma Wi-Fi
 - [ ] 7.4 (Opcional) Exportar los resultados y hacer copia de seguridad de la BD
