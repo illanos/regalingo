@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block titulo %}{{ regalingo.nombre }} · Regalingo{% endblock %}
+{% block contenido %}
+<div id="vivo" data-refresco="3">
+  <hgroup>
+    <h1>Hola, {{ jugador.nombre }}</h1>
+    <p>🎁 {{ regalingo.nombre }} · {{ NOMBRES_ESTADO[regalingo.estado] }}</p>
+  </hgroup>
+
+  {% if regalingo.estado == "inscripcion" %}
+  <article>
+    <header><strong>Tu regalo</strong></header>
+    {% if mi_regalo %}
+      {% if mi_regalo.miniatura %}
+      <img class="foto-regalo" src="/media/{{ mi_regalo.miniatura }}" alt="Foto de tu regalo">
+      {% else %}
+      <div class="sin-foto">Sin foto</div>
+      {% endif %}
+      <p>Tu regalo está añadido. Nadie sabrá que es tuyo hasta la revelación.</p>
+      <form method="post" action="/r/{{ regalingo.codigo }}/mi-regalo" enctype="multipart/form-data">
+        <label>{% if mi_regalo.foto %}Cambiar la foto{% else %}Añadir una foto{% endif %}
+          <input type="file" name="foto" accept="image/*" required></label>
+        <button type="submit" class="secondary">Guardar foto</button>
+      </form>
+      <form method="post" action="/r/{{ regalingo.codigo }}/mi-regalo/borrar">
+        <button type="submit" class="outline secondary"
+                data-confirmar="¿Quitar tu regalo? Tendrá que añadirlo el administrador.">Quitar mi regalo</button>
+      </form>
+    {% else %}
+      <p>Puedes añadir tu regalo de forma anónima: nadie sabrá que lo has añadido tú.
+        Si no, lo añadirá el administrador.</p>
+      <form method="post" action="/r/{{ regalingo.codigo }}/mi-regalo" enctype="multipart/form-data">
+        <label>Foto de tu regalo
+          <input type="file" name="foto" accept="image/*" required></label>
+        <button type="submit">Añadir con foto</button>
+      </form>
+      <form method="post" action="/r/{{ regalingo.codigo }}/mi-regalo">
+        <button type="submit" class="outline">Añadir sin foto</button>
+      </form>
+    {% endif %}
+  </article>
+
+  <article>
+    <header><strong>{{ n_jugadores }} jugadores · {{ n_regalos }} regalos</strong></header>
+    <ul class="chips">
+      {% for j in jugadores %}<li>{{ j.nombre }}</li>{% endfor %}
+    </ul>
+    <p><small>Cuando estéis todos y haya un regalo por persona, el administrador abrirá la votación.</small></p>
+  </article>
+
+  {% elif regalingo.estado == "votacion" %}
+  <article><p>¡La votación está abierta! Muy pronto podrás votar desde aquí.</p></article>
+  {% elif regalingo.estado == "revelacion" %}
+  <article><p>Mira la pantalla: se están revelando los regalos.</p></article>
+  {% elif regalingo.estado == "premios" %}
+  <article><p>🏆 Mira la pantalla: ¡entrega de premios!</p></article>
+  {% else %}
+  <article><p>¡Gracias por jugar!</p></article>
+  {% endif %}
+</div>
+{% endblock %}

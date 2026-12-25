@@ -1,10 +1,22 @@
 // Actualiza solo las zonas marcadas con data-refresco="<segundos>" sin recargar
 // la página: pide la misma página al servidor y cambia el contenido de esa zona
-// si ha cambiado. No refresca mientras el usuario está usando algo de esa zona.
+// si ha cambiado. No refresca mientras el usuario está usando algo de esa zona
+// (escribiendo, con una casilla marcada o con una foto elegida sin enviar).
+
+function enUso(zona) {
+  if (zona.contains(document.activeElement) && document.activeElement !== document.body) return true;
+  return [...zona.querySelectorAll("input, textarea, select")].some((campo) => {
+    if (campo.type === "file") return campo.files.length > 0;
+    if (campo.type === "checkbox" || campo.type === "radio") return campo.checked !== campo.defaultChecked;
+    if (campo.tagName === "SELECT") return [...campo.options].some((o) => o.selected !== o.defaultSelected);
+    return campo.value !== campo.defaultValue;
+  });
+}
+
 document.querySelectorAll("[data-refresco]").forEach((zona) => {
   const ms = Number(zona.dataset.refresco) * 1000;
   setInterval(async () => {
-    if (zona.contains(document.activeElement)) return;
+    if (enUso(zona)) return;
     try {
       const respuesta = await fetch(location.href, { cache: "no-store" });
       if (!respuesta.ok) return;
@@ -15,4 +27,11 @@ document.querySelectorAll("[data-refresco]").forEach((zona) => {
       // Sin conexión momentánea: se reintenta en el siguiente ciclo.
     }
   }, ms);
+});
+
+// Botones con data-confirmar="mensaje": piden confirmación antes de enviar.
+document.addEventListener("submit", (evento) => {
+  const boton = evento.submitter;
+  const mensaje = boton?.dataset.confirmar ?? evento.target.dataset.confirmar;
+  if (mensaje && !confirm(mensaje)) evento.preventDefault();
 });

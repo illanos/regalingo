@@ -19,22 +19,84 @@
 </p>
 
 <div id="vivo" data-refresco="3">
+  {% set inscripcion = regalingo.estado == "inscripcion" %}
   <div class="grid">
     <article>
       <header><strong>Jugadores ({{ jugadores|length }})</strong></header>
       {% if jugadores %}
-      <ul>
+      <ul class="lista-jugadores">
         {% for j in jugadores %}
-        <li>{{ j.nombre }}{% if j.tipo == "papel" %} <small>(papel)</small>{% endif %}</li>
+        <li>
+          <span>{{ j.nombre }}{% if j.tipo == "papel" %} <small>(papel)</small>{% endif %}</span>
+          <details class="acciones">
+            <summary>Editar</summary>
+            <form method="post" action="/admin/{{ regalingo.admin_token }}/jugadores/{{ j.id }}/renombrar">
+              <fieldset role="group">
+                <input name="nombre" value="{{ j.nombre }}" maxlength="30" required aria-label="Nombre">
+                <button type="submit" class="secondary">Renombrar</button>
+              </fieldset>
+            </form>
+            {% if inscripcion %}
+            <form method="post" action="/admin/{{ regalingo.admin_token }}/jugadores/{{ j.id }}/borrar">
+              <button type="submit" class="outline secondary"
+                      data-confirmar="¿Borrar a {{ j.nombre }}? Si añadió su regalo, también se borrará.">Borrar jugador</button>
+            </form>
+            {% endif %}
+          </details>
+        </li>
         {% endfor %}
       </ul>
       {% else %}
-      <p><small>Todavía no se ha unido nadie.</small></p>
+      <p><small>Todavía no se ha unido nadie. Los jugadores con móvil se unen escaneando el QR.</small></p>
+      {% endif %}
+      {% if inscripcion %}
+      <footer>
+        <form method="post" action="/admin/{{ regalingo.admin_token }}/jugadores">
+          <label for="nuevo-papel"><small>Jugador sin móvil (vota en papel)</small></label>
+          <fieldset role="group">
+            <input id="nuevo-papel" name="nombre" maxlength="30" placeholder="Nombre" required>
+            <button type="submit">Añadir</button>
+          </fieldset>
+        </form>
+      </footer>
       {% endif %}
     </article>
+
     <article>
       <header><strong>Regalos ({{ regalos|length }})</strong></header>
-      {% if not regalos %}<p><small>Todavía no hay regalos.</small></p>{% endif %}
+      {% if regalos %}
+      <ul class="regalos">
+        {% for g in regalos %}
+        <li>
+          {% if g.miniatura %}
+          <img src="/media/{{ g.miniatura }}" alt="Regalo{% if g.numero %} {{ g.numero }}{% endif %}">
+          {% else %}
+          <div class="sin-foto">{% if g.numero %}{{ g.numero }}{% else %}Sin foto{% endif %}</div>
+          {% endif %}
+          {% if g.numero %}<span class="numero">{{ g.numero }}</span>{% endif %}
+          {% if inscripcion %}
+          <form method="post" action="/admin/{{ regalingo.admin_token }}/regalos/{{ g.id }}/borrar">
+            <button type="submit" class="borrar" aria-label="Borrar regalo"
+                    data-confirmar="¿Borrar este regalo?">×</button>
+          </form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p><small>Todavía no hay regalos.</small></p>
+      {% endif %}
+      {% if inscripcion %}
+      <footer>
+        <form method="post" action="/admin/{{ regalingo.admin_token }}/regalos" enctype="multipart/form-data">
+          <label><small>Fotos de regalos (puedes elegir varias)</small>
+            <input type="file" name="fotos" accept="image/*" multiple></label>
+          <label><small>Regalos sin foto</small>
+            <input type="number" name="sin_foto" min="0" value="0"></label>
+          <button type="submit">Añadir regalos</button>
+        </form>
+      </footer>
+      {% endif %}
     </article>
   </div>
 
