@@ -1,0 +1,12 @@
+{# Clasificación completa. Necesita `podio` y `nombres`. #}
+<div class="overflow-auto">
+<table class="clasificacion">
+  <thead><tr><th>Puesto</th><th>Jugador</th><th>Puntos</th><th>Aciertos</th><th>Por su regalo</th></tr></thead>
+  <tbody>
+  {% for f in podio.filas %}
+    <tr><td>{{ f.puesto }}.º</td><td>{{ nombres[f.jugador_id] }}</td><td><strong>{{ f.puntos }}</strong></td>
+      <td>{{ f.aciertos }}</td><td>{{ f.puntos_dueno }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

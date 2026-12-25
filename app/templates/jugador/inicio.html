@@ -79,11 +79,43 @@
     </ul>
   </article>
   {% elif regalingo.estado == "revelacion" %}
-  <article><p>Mira la pantalla: se están revelando los regalos.</p></article>
-  {% elif regalingo.estado == "premios" %}
-  <article><p>🏆 Mira la pantalla: ¡entrega de premios!</p></article>
-  {% else %}
-  <article><p>¡Gracias por jugar!</p></article>
+  <article>
+    <header><strong>Revelación</strong> · {{ n_revelados }} de {{ n_regalos }}</header>
+    {% if revelando %}
+      {% include "parciales/regalo_revelado.html" %}
+      {% if revelando.revelado %}
+        {% if revelando.propietario_id == jugador.id %}
+        <p class="resultado">🎁 ¡Es tu regalo!</p>
+        {% elif mi_voto and mi_voto.votado_id == revelando.propietario_id %}
+        <p class="resultado acierto">✓ ¡Acertaste!</p>
+        {% elif mi_voto %}
+        <p class="resultado fallo">✗ Tú pensabas que era {% if mi_voto.es_mio %}tuyo{% else %}de {{ nombres[mi_voto.votado_id] }}{% endif %}</p>
+        {% else %}
+        <p class="resultado fallo">No votaste este regalo</p>
+        {% endif %}
+      {% elif mi_voto %}
+        <p><small>Tu voto: {% if mi_voto.es_mio %}es el tuyo{% else %}{{ nombres[mi_voto.votado_id] }}{% endif %}</small></p>
+      {% endif %}
+    {% else %}
+      <p>Mira la pantalla: enseguida empieza la revelación.</p>
+    {% endif %}
+  </article>
+  {% elif podio is defined %}
+  <article>
+    {% if podio.completo %}
+    <header><strong>Tu resultado</strong></header>
+    <p class="resultado">{{ mi_fila.puesto }}.º puesto · {{ mi_fila.puntos }} puntos</p>
+    <p><small>{{ mi_fila.aciertos }} aciertos{% if mi_fila.puntos_dueno %} y {{ mi_fila.puntos_dueno }} puntos por tu regalo{% endif %}</small></p>
+    {% else %}
+    <p>🏆 Mira la pantalla: ¡entrega de premios!</p>
+    {% endif %}
+  </article>
+  {% if podio.completo %}
+  <article>
+    <header><strong>Clasificación</strong></header>
+    {% include "parciales/clasificacion.html" %}
+  </article>
+  {% endif %}
   {% endif %}
 </div>
 {% endblock %}

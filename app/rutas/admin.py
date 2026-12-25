@@ -23,6 +23,15 @@ from app.partida import (
     paso_siguiente,
     regalos,
 )
+from app.revelacion import (
+    candidatos_dueno,
+    contexto_resultados,
+    dueno_propuesto,
+    mostrar_regalo,
+    mostrar_siguiente_puesto,
+    revelar,
+    siguiente_sin_revelar,
+)
 from app.votacion import (
     ES_MIO,
     estado_votos,
@@ -36,11 +45,29 @@ from app.web import AjustesApp, RegalingoAdmin, Sesion, leer_fotos, plantillas, 
 router = APIRouter(prefix="/admin/{admin_token}")
 
 
+def _contexto_revelacion(sesion, regalingo: Regalingo) -> dict:
+    if regalingo.estado not in (Estado.REVELACION, Estado.PREMIOS, Estado.FINALIZADO):
+        return {}
+    contexto = contexto_resultados(sesion, regalingo)
+    revelando = contexto.get("revelando")
+    if revelando is not None:
+        propuesto, motivo = dueno_propuesto(sesion, regalingo, revelando)
+        contexto.update(
+            propuesto=propuesto,
+            motivo=motivo,
+            candidatos=candidatos_dueno(sesion, regalingo, revelando),
+        )
+    if regalingo.estado == Estado.REVELACION:
+        contexto["siguiente_regalo"] = siguiente_sin_revelar(sesion, regalingo)
+    return contexto
+
+
 def _panel(request: Request, sesion, ajustes, regalingo: Regalingo, error: str | None = None):
     return plantillas.TemplateResponse(
         request,
         "admin/panel.html",
         {
+            **_contexto_revelacion(sesion, regalingo),
             "regalingo": regalingo,
             "estados": list(Estado),
             "jugadores": jugadores(sesion, regalingo),
@@ -238,4 +265,47 @@ async def guardar_votos(request: Request, sesion: Sesion, regalingo: RegalingoAd
         rellenar_votos(sesion, regalingo, jugador, elecciones)
     except ErrorPartida as e:
         return _formulario_votos(request, sesion, regalingo, jugador_id, str(e), elecciones)
+    return _volver(regalingo)
+
+
+# --- Revelación y podio ---
+
+
+@router.post("/revelacion/mostrar")
+def mostrar(
+    request: Request,
+    sesion: Sesion,
+    ajustes: AjustesApp,
+    regalingo: RegalingoAdmin,
+    regalo_id: Annotated[int, Form()],
+):
+    try:
+        mostrar_regalo(sesion, regalingo, regalo_id)
+    except ErrorPartida as e:
+        return _panel(request, sesion, ajustes, regalingo, error=str(e))
+    return _volver(regalingo)
+
+
+@router.post("/revelacion/revelar")
+def revelar_regalo(
+    request: Request,
+    sesion: Sesion,
+    ajustes: AjustesApp,
+    regalingo: RegalingoAdmin,
+    regalo_id: Annotated[int, Form()],
+    dueno_id: Annotated[int, Form()],
+):
+    try:
+        revelar(sesion, regalingo, regalo_id, dueno_id)
+    except ErrorPartida as e:
+        return _panel(request, sesion, ajustes, regalingo, error=str(e))
+    return _volver(regalingo)
+
+
+@router.post("/podio/siguiente")
+def siguiente_puesto(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: RegalingoAdmin):
+    try:
+        mostrar_siguiente_puesto(sesion, regalingo)
+    except ErrorPartida as e:
+        return _panel(request, sesion, ajustes, regalingo, error=str(e))
     return _volver(regalingo)

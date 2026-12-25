@@ -38,11 +38,21 @@
     {% for j in jugadores %}<li class="{% if j.id in terminados %}terminado{% endif %}">{% if j.id in terminados %}✓ {% endif %}{{ j.nombre }}</li>{% endfor %}
   </ul>
   {% elif regalingo.estado == "revelacion" %}
-  <p class="grande">Revelación: ¿de quién es cada regalo?</p>
+    {% if revelando %}
+    {% set abrir_votos = true %}
+    {% include "parciales/regalo_revelado.html" %}
+    {% else %}
+    <p class="grande">Revelación: ¿de quién es cada regalo?</p>
+    {% endif %}
+    <p class="progreso-revelacion">{{ n_revelados }} de {{ n_regalos }} regalos revelados</p>
   {% elif regalingo.estado == "premios" %}
-  <p class="grande">🏆 Entrega de premios</p>
+    <p class="grande">🏆 Entrega de premios</p>
+    {% include "parciales/podio.html" %}
+    {% if podio.completo and podio.filas|length > podio.filas_visibles()|length %}{% include "parciales/clasificacion.html" %}{% endif %}
   {% else %}
-  <p class="grande">¡Gracias por jugar!</p>
+    <p class="grande">¡Gracias por jugar!</p>
+    {% include "parciales/podio.html" %}
+    {% if podio.filas|length > podio.filas_visibles()|length %}{% include "parciales/clasificacion.html" %}{% endif %}
   {% endif %}
 </div>
 {% endblock %}

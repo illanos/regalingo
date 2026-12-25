@@ -1,0 +1,41 @@
+{# Un regalo en la revelación. Necesita `revelando`, `nombres` y, si está revelado, `votos_publicos` y `puntos_regalo`. #}
+<div class="revelacion">
+  {% if revelando.foto %}
+  <img class="foto-revelacion" src="/media/{{ revelando.foto }}" alt="Regalo {{ revelando.numero }}">
+  {% else %}
+  <div class="sin-foto foto-revelacion">{{ revelando.numero }}</div>
+  {% endif %}
+  <div>
+    <p class="numero-revelacion">Regalo {{ revelando.numero }}</p>
+    {% if revelando.revelado %}
+    <p class="dueno">Es de <strong>{{ nombres[revelando.propietario_id] }}</strong></p>
+    {% set acertantes = votos_publicos | selectattr("acierto") | list %}
+    {% if acertantes %}
+    <p>Lo {{ "acertó" if acertantes|length == 1 else "acertaron" }}:</p>
+    <ul class="chips">{% for v in acertantes %}<li class="terminado">{{ v.votante.nombre }}</li>{% endfor %}</ul>
+    {% else %}
+    <p>¡Nadie lo ha acertado!</p>
+    {% endif %}
+    {% if puntos_regalo %}
+    <p><small>
+      {% if puntos_regalo.acertantes %}+{{ puntos_regalo.puntos_por_acierto }} para cada uno que acertó ·
+      +{{ puntos_regalo.puntos_dueno }} para {{ nombres[revelando.propietario_id] }}
+      {% else %}Nadie se lleva puntos por este regalo{% endif %}
+    </small></p>
+    {% endif %}
+    {% set fallos = votos_publicos | rejectattr("acierto") | list %}
+    {% if fallos %}
+    <details class="otros-votos" {% if abrir_votos %}open{% endif %}>
+      <summary>Lo que pensaban los demás</summary>
+      <ul>
+        {% for v in fallos %}
+        <li>{{ v.votante.nombre }} → {% if v.votado %}{{ v.votado.nombre }}{% else %}«es el mío»{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+    {% else %}
+    <p class="dueno">¿De quién es?</p>
+    {% endif %}
+  </div>
+</div>

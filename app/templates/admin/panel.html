@@ -20,6 +20,7 @@
 
 <div id="vivo" data-refresco="3">
   {% set inscripcion = regalingo.estado == "inscripcion" %}
+  {% if regalingo.estado in ("inscripcion", "votacion") %}
   <div class="grid">
     <article>
       <header><strong>Jugadores ({{ jugadores|length }})</strong></header>
@@ -103,6 +104,8 @@
     </article>
   </div>
 
+  {% endif %}
+
   {% if estado_votos %}
   <article>
     <header><strong>Control de votos</strong>
@@ -132,6 +135,72 @@
       </tbody>
     </table>
     </div>
+  </article>
+  {% endif %}
+
+  {% if regalingo.estado == "revelacion" %}
+  <article>
+    <header><strong>Revelación</strong> · {{ n_revelados }} de {{ n_regalos }} revelados</header>
+    {% if revelando %}
+      {% include "parciales/regalo_revelado.html" %}
+      <form method="post" action="/admin/{{ regalingo.admin_token }}/revelacion/revelar" class="form-revelar">
+        <input type="hidden" name="regalo_id" value="{{ revelando.id }}">
+        {% if not revelando.revelado %}
+        <p>{% if propuesto %}Dueño: <strong>{{ propuesto.nombre }}</strong> ({{ motivo }}).{% else %}{{ motivo|capitalize }}.{% endif %}</p>
+        {% endif %}
+        <fieldset role="group">
+          <select name="dueno_id" required aria-label="Dueño del regalo">
+            {% if not propuesto %}<option value="" selected disabled>¿De quién es?</option>{% endif %}
+            {% for j in candidatos %}
+            <option value="{{ j.id }}" {% if propuesto and propuesto.id == j.id %}selected{% endif %}>{{ j.nombre }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="{% if revelando.revelado %}secondary{% endif %}">
+            {% if revelando.revelado %}Corregir dueño{% else %}Revelar{% endif %}</button>
+        </fieldset>
+      </form>
+    {% else %}
+      <p>Muestra el primer regalo en la pantalla para empezar.</p>
+    {% endif %}
+    {% if siguiente_regalo and (not revelando or revelando.revelado) %}
+    <form method="post" action="/admin/{{ regalingo.admin_token }}/revelacion/mostrar">
+      <input type="hidden" name="regalo_id" value="{{ siguiente_regalo.id }}">
+      <button type="submit">Mostrar el regalo {{ siguiente_regalo.numero }}</button>
+    </form>
+    {% endif %}
+    <details>
+      <summary>Todos los regalos</summary>
+      <ul class="lista-revelacion">
+        {% for g in regalos %}
+        <li>
+          <span>Regalo {{ g.numero }}: {% if g.revelado %}<strong>{{ nombres[g.propietario_id] }}</strong>{% else %}<em>sin revelar</em>{% endif %}</span>
+          <form method="post" action="/admin/{{ regalingo.admin_token }}/revelacion/mostrar">
+            <input type="hidden" name="regalo_id" value="{{ g.id }}">
+            <button type="submit" class="outline secondary">Mostrar</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+  </article>
+  {% endif %}
+
+  {% if podio %}
+  <article>
+    <header><strong>Podio</strong> · {{ podio.visibles|length }} de {{ podio.puestos|length }} puestos mostrados</header>
+    {% if regalingo.estado == "premios" and podio.siguiente %}
+    <form method="post" action="/admin/{{ regalingo.admin_token }}/podio/siguiente">
+      <button type="submit">Mostrar el {{ podio.siguiente }}.º puesto</button>
+    </form>
+    {% endif %}
+    {% include "parciales/podio.html" %}
+    <details {% if podio.completo %}open{% endif %}>
+      <summary>Clasificación completa</summary>
+      {% include "parciales/clasificacion.html" %}
+    </details>
+    {% if regalingo.estado == "premios" %}
+    <p><small>Los premios especiales llegarán en una próxima versión.</small></p>
+    {% endif %}
   </article>
   {% endif %}
 

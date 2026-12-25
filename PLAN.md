@@ -30,9 +30,11 @@ El administrador decide cuándo se pasa de una fase a la siguiente. Dentro de ca
    - El administrador introduce los votos de los jugadores en papel y puede rellenar los que falten.
    - El administrador cierra la votación cuando está todo. Si pasa algo, puede cerrarla aunque falten votos, tras confirmar; los votos que falten cuentan como fallo.
 3. **Revelación.** El administrador va mostrando los regalos uno a uno. Si el regalo está identificado, aparece el nombre de su dueño. Si no, se pregunta en voz alta y el administrador elige el nombre entre los jugadores que aún no tienen regalo. Al revelar cada regalo, **los votos pasan a ser públicos**: se ve quién lo acertó y a quién se lo atribuyó cada uno.
-4. **Premios.** Con todos los regalos identificados se calcula la puntuación y se muestra:
-   - el **podio** con los N mejores (N configurable, 5 por defecto), revelados uno a uno para la entrega de premios;
-   - los **premios especiales**.
+4. **Premios.** Con todos los regalos identificados se calcula la puntuación y empieza la ceremonia:
+   1. el **podio** con los N mejores (N configurable, 5 por defecto), revelados uno a uno;
+   2. los **trofeos especiales**, entregados uno a uno;
+   3. la **tómbola**: cada jugador saca de la bolsa los premios que le han tocado.
+5. **Final.** Cada jugador ve en el móvil un **resumen de su partida**, muy visual y divertido.
 
 ## Puntuación
 
@@ -57,15 +59,118 @@ Ejemplo con 10 jugadores: si un regalo lo aciertan 2 personas, cada una se lleva
 
 El cálculo va en un módulo aparte, con los valores configurables, para poder ajustarlo sin tocar el resto.
 
-## Premios especiales
+## Trofeos especiales
 
-- Son para **los que votaron**, no para los dueños de los regalos.
-- No son aleatorios: salen de los votos.
-- Todos optan a ellos, pero se reparten de forma que **cada jugador se lleve al menos uno**, también como premio de consolación.
-- Los títulos son divertidos y **no evidentes**: no deben delatar que es un premio de consolación.
-- Ejemplos de criterios: quien acertó el regalo que nadie más acertó, quien más coincidió con lo que pensaba la mayoría, el que más gente pensaba que había traído un regalo que no era suyo, quien menos aciertos tuvo, etc.
+Los **trofeos** son títulos divertidos; los **premios** son los regalos físicos de la tómbola (ver la sección siguiente). Cada trofeo da derecho a premios.
 
-La lista de premios y el reparto se definen más adelante. Se programan como un catálogo de premios, cada uno con su criterio, para poder añadir y quitar premios fácilmente.
+- **Los puede ganar cualquiera**, también los del podio, y también por su propio regalo.
+- Los jugadores en papel optan igual que los demás: sus votos los introduce el administrador.
+- No son aleatorios: salen de los votos y de la partida.
+- **Todo el mundo se lleva al menos uno**, y **como mucho 3**: si quien gana un trofeo ya tiene 3, pasa al siguiente candidato. Así los trofeos (y sus premios) se reparten mejor.
+- Los títulos son divertidos y **no evidentes**: no deben delatar que un trofeo es de consolación.
+- Se programan como un **catálogo**: cada trofeo tiene un criterio que puntúa a los jugadores, para poder añadir y quitar trofeos fácilmente.
+
+### Catálogo
+
+**Aciertos**
+- 🦅 **Ojo de halcón**: fue el único en acertar un regalo (puede haber varios).
+- 🍀 **Trébol de cuatro hojas**: acertó el regalo más difícil.
+- 🎯 **Francotirador**: más aciertos.
+- 💯 **Pleno**: acertó todos los regalos.
+- 🎰 **En racha**: más aciertos seguidos (por número de regalo).
+- 🌅 **Empezó con buen pie**: acertó el regalo n.º 1.
+- 🎬 **Final feliz**: acertó el último regalo.
+- 📦 **Visión de rayos X**: acertó un regalo sin foto.
+
+**Forma de votar**
+- 🧠 **Mente colmena**: más veces votó lo mismo que la mayoría.
+- 🦄 **Espíritu libre**: más votos que no coincidían con los de nadie.
+- 🔀 **Lío de gemelos**: confundió a dos personas entre sí (puso a A en el regalo de B y a B en el de A).
+- 🪞 **Narciso**: marcó como suyo un regalo que no era el suyo.
+- 🔄 **Veleta**: más veces cambió sus votos (hay que empezar a contar los cambios).
+
+**Parejas** (se lo llevan los dos)
+- 💞 **Almas gemelas**: cada uno acertó el regalo del otro.
+- 👯 **Pensamos igual**: los dos con los votos más parecidos.
+- 🙃 **Polos opuestos**: los dos con los votos más distintos.
+
+**Su propio regalo**
+- 🎩 **Maestro del disfraz**: nadie adivinó que el regalo era suyo.
+- 🤝 **Cómplice perfecto**: su regalo lo acertó una sola persona.
+- 📖 **Libro abierto**: su regalo lo acertaron todos.
+- 🕶️ **Pista falsa**: a su regalo le atribuyeron más nombres distintos.
+- 🥸 **Doble de…**: la mayoría pensó que su regalo era de otra persona concreta («Doble de Bea»).
+
+**Lo que pensaron los demás**
+- 🎭 **Sospechoso habitual**: más gente le atribuyó regalos que no eran suyos.
+- 🧲 **Imán de miradas**: más votos recibidos en total.
+- 👻 **Agente secreto**: casi nadie pensó en él.
+
+**La partida**
+- ⚡ **Rayo veloz**: el primero en terminar de votar (solo jugadores con móvil: los votos en papel se guardan cuando los introduce el administrador).
+- 🐢 **Sin prisa pero sin pausa**: el último en terminar de votar (ídem).
+- 🐣 **Madrugador**: el primero en unirse.
+- 🦉 **Llegada triunfal**: el último en unirse.
+- 📸 **Reportero**: subió él mismo la foto de su regalo.
+
+**Comodines** (solo para quien siga sin trofeo; se le da el que mejor le encaje)
+- 🌈 **Imaginación desbordante**: más votos originales.
+- 🎲 **Intuición salvaje**: más votos en contra de la mayoría.
+- 💪 **Corazón valiente**: menos aciertos (último recurso: siempre hay alguien a quien dárselo).
+
+### Reparto de trofeos
+
+1. Se recorren los trofeos del catálogo en orden. Cada uno puntúa a los jugadores según su criterio y se lo lleva el mejor; si hay empate, todos los empatados.
+2. Si quien lo gana ya tiene 3 trofeos, pasa al siguiente mejor. Si nadie cumple el criterio (por ejemplo, nadie acertó el regalo n.º 1), el trofeo no se entrega.
+3. Al final, quien no tenga ningún trofeo recibe el comodín en el que mejor queda.
+4. En la ceremonia se entregan uno a uno: primero los comodines y al final los más difíciles.
+
+## Premios de la tómbola
+
+Aparte de los regalos del juego, se compran **X premios** para repartir al final.
+
+- El administrador indica **cuántos premios hay** al crear el regalingo (y puede cambiarlo en los ajustes hasta la fase de premios). Con **0** no hay tómbola.
+- **Se reparten todos**: los N primeros del podio reciben premios de mayor a menor, y cada trofeo especial da premios extra a quien lo gana.
+- **Funciona como una tómbola**: todos los premios van a una bolsa y cada jugador mete la mano tantas veces como premios le han tocado. La app calcula cuántos le tocan a cada uno; la pantalla de juego va llamando a cada jugador por turnos («Ana: saca 7 premios») y el administrador marca cuándo ha terminado.
+- El cálculo del reparto va en un módulo aparte, con tests, como la puntuación.
+
+### Reglas del reparto
+
+Decididas:
+
+- **Todo el mundo recibe al menos un trofeo** y, por tanto, al menos un premio.
+- **Se reparte en proporción al número de premios**: hay premios para el podio y para los trofeos, pero el **podio pesa más**.
+- **El podio se reparte de mayor a menor.**
+- **Empates: a partes iguales** entre los empatados (se suman los premios de los puestos que ocupan).
+- **Si no hay premios para todos, solo hay premios para el podio.**
+
+Regla concreta, confirmada (con X premios, J jugadores y T trofeos entregados):
+
+1. Si **X < J**, todos los premios van al podio.
+2. Si no, el **podio se lleva el 60 %** de los premios (porcentaje configurable) y los **trofeos el 40 %**:
+   - los premios de los trofeos se reparten a partes iguales entre todos los trofeos, con **al menos 1 por trofeo** (si el 40 % no llega, se completa con premios del podio);
+   - si hay premios para todos los jugadores pero no para todos los trofeos (J ≤ X < T), cada jugador recibe 1 por uno de sus trofeos y el resto va al podio;
+   - lo que sobre al repartir los trofeos vuelve al podio;
+   - el podio se reparte en proporción N, N−1, …, 1 (redondeando hacia abajo; lo que sobre, para los primeros puestos).
+3. Si al repartir un empate sobra algún premio, se sortea entre los empatados.
+
+Ejemplo: 10 jugadores, podio de 5, 12 trofeos y 50 premios. Trofeos: 40 % = 20 → 1 por trofeo (12) y sobran 8. Podio: 30 + 8 = 38 → 13, 11, 7, 5 y 2. Con 200 premios: trofeos 80 → 6 por trofeo (72) y sobran 8; podio 120 + 8 = 128 → 43, 35, 25, 17 y 8.
+
+## Resumen final
+
+Al terminar, cada jugador ve en el móvil un **resumen de su partida**, muy visual y divertido, como una sucesión de tarjetas con animaciones:
+
+- su puesto y sus puntos;
+- sus aciertos: qué regalos adivinó y cuáles no;
+- su regalo: cuántos lo adivinaron y quién creían que lo había traído;
+- los trofeos que ha ganado;
+- cuántos premios de la tómbola le han tocado.
+
+Se puede volver a ver al final. Los jugadores en papel no tienen móvil: su resumen se puede ver en la pantalla de juego o en el portátil.
+
+## Dudas abiertas
+
+- Revisar el catálogo de trofeos (títulos y criterios) cuando se pruebe con datos reales.
 
 ## Decisiones técnicas
 
@@ -97,7 +202,9 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
   - único por (`votante`, `regalo`): un voto por regalo
   - único por (`votante`, `votado`): cada nombre una sola vez
   - como máximo un "Es el mío" por jugador
-- **Premio especial:** `id`, `regalingo_id`, `tipo`, `jugador_id`, `orden`
+- **Trofeo especial** (en el código se llama todavía `PremioEspecial`): `id`, `regalingo_id`, `tipo`, `jugador_id`, `orden`
+- **Reparto** (nuevo, para la tómbola): `id`, `regalingo_id`, `jugador_id`, `n_premios`, `recogido` (sí/no). Se calcula al empezar la tómbola, para que no cambie después
+- En **Regalingo** se añaden `n_premios` (premios de la tómbola, 0 por defecto), `porcentaje_podio` (60 por defecto) y el paso de la ceremonia en el que se está (podio, trofeos, tómbola)
 
 ## Tareas
 
@@ -145,22 +252,28 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 - [x] 4.10 Cerrar la votación; si faltan votos, pedir confirmación
 
 ### Fase 5: Revelación
-- [ ] 5.1 Pantalla de revelación regalo a regalo, avanzando desde el panel
-- [ ] 5.2 El dueño se sabe si el regalo lo añadió un jugador o si un solo jugador pulsó "Es el mío"; en ese caso se muestra su nombre. Si no, o si hay conflicto, el administrador pregunta y elige el nombre entre los jugadores que aún no tienen regalo
-- [ ] 5.3 Al revelar cada regalo, mostrar quién lo acertó y a quién se lo atribuyó cada uno
-- [ ] 5.4 Los móviles siguen la revelación y cada jugador ve si ha acertado
+- [x] 5.1 Pantalla de revelación regalo a regalo, avanzando desde el panel
+- [x] 5.2 El dueño se sabe si el regalo lo añadió un jugador o si un solo jugador pulsó "Es el mío"; en ese caso se muestra su nombre. Si no, o si hay conflicto, el administrador pregunta y elige el nombre entre los jugadores que aún no tienen regalo
+- [x] 5.3 Al revelar cada regalo, mostrar quién lo acertó y a quién se lo atribuyó cada uno
+- [x] 5.4 Los móviles siguen la revelación y cada jugador ve si ha acertado
 
-### Fase 6: Puntuación y premios
-- [ ] 6.1 Módulo de puntuación separado y configurable, con tests de los casos (nadie acierta, uno acierta, varios aciertan, todos aciertan)
-- [ ] 6.2 Clasificación con empates
-- [ ] 6.3 Pantalla de podio con los N mejores, revelados de uno en uno (del puesto N al 1)
-- [ ] 6.4 Catálogo de premios especiales, cada uno con su criterio, y reparto para que cada jugador tenga al menos uno
-- [ ] 6.5 Pantalla de entrega de premios especiales, uno a uno
-- [ ] 6.6 Los jugadores ven en el móvil su puntuación, su posición y sus premios
+### Fase 6: Puntuación, trofeos, tómbola y resumen
+- [x] 6.1 Módulo de puntuación separado y configurable, con tests de los casos (nadie acierta, uno acierta, varios aciertan, todos aciertan)
+- [x] 6.2 Clasificación con empates
+- [x] 6.3 Pantalla de podio con los N mejores, revelados de uno en uno (del puesto N al 1)
+- [ ] 6.4 Catálogo de trofeos especiales, cada uno con su criterio, y reparto: al menos 1 y como mucho 3 por jugador, con comodines
+- [ ] 6.4b Contar los cambios de voto de cada jugador (para el trofeo Veleta)
+- [ ] 6.5 Pantalla de entrega de trofeos especiales, uno a uno
+- [x] 6.6 Los jugadores ven en el móvil su puntuación y su posición
+- [ ] 6.7 Número de premios de la tómbola: al crear el regalingo y en los ajustes (0 = sin tómbola)
+- [ ] 6.8 Módulo de reparto de premios, separado y con tests: se reparten todos, de mayor a menor en el podio y extra por cada trofeo
+- [ ] 6.9 Tómbola: la pantalla de juego llama a cada jugador con cuántos premios saca; el administrador marca cuándo ha terminado
+- [ ] 6.10 Resumen final de cada jugador en el móvil, con tarjetas animadas: puesto, aciertos, su regalo, trofeos y premios
+- [ ] 6.11 Resumen de los jugadores en papel, en la pantalla de juego o en el portátil
 
 ### Fase 7: Pulido y puesta en marcha
 - [ ] 7.1 Revisar el diseño en móvil (jugadores) y en portátil o tele (administrador y pantalla de juego)
-- [ ] 7.2 Tests de extremo a extremo de una partida completa, con jugadores de móvil y de papel
+- [x] 7.2 Tests de extremo a extremo de una partida completa, con jugadores de móvil y de papel
 - [ ] 7.3 Instrucciones en el README: instalación, arranque, firewall, misma Wi-Fi
 - [ ] 7.4 (Opcional) Exportar los resultados y hacer copia de seguridad de la BD
 - [ ] 7.5 (Opcional) `Dockerfile` y `compose.yaml`, con la carpeta `data/` como volumen y `REGALINGO_URL_PUBLICA` configurada
