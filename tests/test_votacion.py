@@ -66,6 +66,20 @@ def test_votar_y_cambiar_el_voto(sesion, partida):
     assert len(votos_de(sesion, bea)) == 1
 
 
+def test_se_cuentan_los_cambios_de_voto_del_movil(sesion, partida):
+    r, ana, bea, carlos, dani, _ = partida
+    g1, g2 = regalos_a_votar(sesion, r, bea)[:2]
+    votar(sesion, r, bea, g1, str(ana.id))
+    votar(sesion, r, bea, g1, str(ana.id))  # el mismo voto otra vez no es un cambio
+    assert bea.cambios_voto == 0
+    votar(sesion, r, bea, g1, str(carlos.id))
+    assert bea.cambios_voto == 1
+    votar(sesion, r, bea, g2, str(carlos.id))  # mueve el nombre de un regalo a otro
+    assert bea.cambios_voto == 2
+    rellenar_votos(sesion, r, bea, {g1.id: str(dani.id)})  # los del administrador no cuentan
+    assert bea.cambios_voto == 2
+
+
 def test_elegir_un_nombre_ya_usado_lo_mueve(sesion, partida):
     r, ana, bea, *_ = partida
     g1, g2 = regalos_a_votar(sesion, r, bea)[:2]

@@ -6,7 +6,7 @@ from sqlmodel import Session
 from app.bd import crear_motor, crear_tablas
 from app.inscripcion import alta_jugador_papel, anadir_regalos_admin, guardar_regalo_jugador, unir_jugador_movil
 from app.modelos import Estado
-from app.partida import ErrorPartida, avanzar, crear_regalingo, regalos
+from app.partida import ErrorPartida, avanzar, crear_regalingo, paso_siguiente, regalos
 from app.revelacion import (
     candidatos_dueno,
     clasificacion,
@@ -19,6 +19,7 @@ from app.revelacion import (
     siguiente_sin_revelar,
     votos_del_regalo,
 )
+from app.trofeos import MAX_TROFEOS, ceremonia, entregar_siguiente_trofeo
 from app.votacion import ES_MIO, votar
 
 
@@ -171,6 +172,63 @@ def test_al_finalizar_se_ve_todo_el_podio(sesion, partida):
     r, *_ = partida
     revelar_todo(sesion, partida)
     avanzar(sesion, r)
-    avanzar(sesion, r)
+    avanzar(sesion, r, forzar=True)
     assert r.estado == Estado.FINALIZADO
     assert podio(sesion, r).completo
+
+
+# --- Trofeos ---
+
+
+def test_al_entrar_en_premios_se_reparten_los_trofeos(sesion, partida):
+    r, ana, bea, carlos, *_ = partida
+    revelar_todo(sesion, partida)
+    avanzar(sesion, r)
+    c = ceremonia(sesion, r)
+    assert c.entregas and c.reveladas == 0
+    por_jugador = {j.id: 0 for j in (ana, bea, carlos)}
+    for e in c.entregas:
+        for g in e.ganadores:
+            por_jugador[g.jugador_id] += 1
+    assert all(1 <= n <= MAX_TROFEOS for n in por_jugador.values())
+    assert [e.orden for e in c.entregas] == list(range(1, len(c.entregas) + 1))
+    assert c.entregas[-1].tipo.clave == "pleno"  # Bea acierta todo lo que no es suyo
+    assert c.entregas[-1].ganadores[0].nombre == "Bea"
+
+
+def test_los_trofeos_se_entregan_despues_del_podio(sesion, partida):
+    r, ana, bea, *_ = partida
+    revelar_todo(sesion, partida)
+    avanzar(sesion, r)
+    with pytest.raises(ErrorPartida, match="podio"):
+        entregar_siguiente_trofeo(sesion, r)
+    while not podio(sesion, r).completo:
+        mostrar_siguiente_puesto(sesion, r)
+    avisos = paso_siguiente(sesion, r).avisos
+    assert len(avisos) == 1 and "por entregar" in avisos[0]  # el podio ya está; faltan los trofeos
+
+    total = len(ceremonia(sesion, r).entregas)
+    entregar_siguiente_trofeo(sesion, r)
+    c = ceremonia(sesion, r)
+    assert c.reveladas == 1 and c.ultima == c.entregas[0]
+    # Al jugador solo le salen los trofeos ya entregados.
+    visibles = {g.jugador_id for g in c.entregas[0].ganadores}
+    for j in (ana, bea):
+        assert bool(c.de_jugador(j.id)) == (j.id in visibles)
+
+    for _ in range(total - 1):
+        entregar_siguiente_trofeo(sesion, r)
+    assert ceremonia(sesion, r).completa
+    assert paso_siguiente(sesion, r).avisos == []
+    with pytest.raises(ErrorPartida, match="todos los trofeos"):
+        entregar_siguiente_trofeo(sesion, r)
+    avanzar(sesion, r)
+    assert r.estado == Estado.FINALIZADO
+
+
+def test_al_finalizar_se_ven_todos_los_trofeos(sesion, partida):
+    r, *_ = partida
+    revelar_todo(sesion, partida)
+    avanzar(sesion, r)
+    avanzar(sesion, r, forzar=True)
+    assert ceremonia(sesion, r).completa

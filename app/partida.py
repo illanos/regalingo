@@ -146,6 +146,19 @@ def paso_siguiente(sesion: Session, regalingo: Regalingo) -> PasoSiguiente:
         if sin_dueno:
             paso.bloqueos.append(f"Quedan {sin_dueno} regalos sin dueño.")
 
+    elif regalingo.estado == Estado.PREMIOS:
+        from app.revelacion import podio
+        from app.trofeos import ceremonia
+
+        if not podio(sesion, regalingo).completo:
+            paso.avisos.append("Aún no se ha mostrado todo el podio.")
+        trofeos = ceremonia(sesion, regalingo)
+        if not trofeos.completa:
+            faltan = len(trofeos.entregas) - trofeos.reveladas
+            paso.avisos.append(
+                "Queda 1 trofeo por entregar." if faltan == 1 else f"Quedan {faltan} trofeos por entregar."
+            )
+
     return paso
 
 
@@ -161,6 +174,10 @@ def avanzar(sesion: Session, regalingo: Regalingo, forzar: bool = False) -> None
 
     if paso.destino == Estado.VOTACION:
         numerar_regalos_al_azar(sesion, regalingo)
+    elif paso.destino == Estado.PREMIOS:
+        from app.trofeos import calcular_trofeos  # import local: trofeos usa este módulo
+
+        calcular_trofeos(sesion, regalingo)
     regalingo.estado = paso.destino
     sesion.add(regalingo)
     sesion.commit()

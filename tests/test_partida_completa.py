@@ -83,7 +83,7 @@ def test_partida_completa(app, cliente, nuevo, sesion):
         assert "3.º puesto · 6 puntos" in moviles["Bea"].get(f"/r/{r.codigo}").text
         assert "4.º puesto · 2 puntos" in moviles["Dani"].get(f"/r/{r.codigo}").text
 
-        cliente.post(f"{admin}/avanzar")
+        cliente.post(f"{admin}/avanzar", data={"forzar": "true"})  # sin entregar los trofeos
         sesion.refresh(r)
         assert r.estado == Estado.FINALIZADO
         assert "¡Gracias por jugar!" in moviles["Ana"].get(f"/pantalla/{r.codigo}").text
