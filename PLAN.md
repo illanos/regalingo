@@ -90,8 +90,8 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 
 ## Modelo de datos
 
-- **Regalingo:** `id`, `nombre`, `codigo` (corto, para la URL de unirse), `admin_token`, `estado` (`inscripcion` → `votacion` → `revelacion` → `premios` → `finalizado`), `regalo_revelando` (el que se muestra en la revelación), `top_n` (5 por defecto), `creado_en`
-- **Jugador:** `id`, `regalingo_id`, `nombre` (único dentro del regalingo), `tipo` (`movil` o `papel`), `token` (cookie; nulo en los de papel), `unido_en`
+- **Regalingo:** `id`, `nombre`, `codigo` (corto, para la URL de unirse), `admin_token`, `estado` (`inscripcion` → `votacion` → `revelacion` → `premios` → `finalizado`), `regalo_revelando` (el que se muestra en la revelación), `top_n` (5 por defecto), `puntos_acierto` (2), `puntos_dueno_max` (5), `creado_en`
+- **Jugador:** `id`, `regalingo_id`, `nombre` (único dentro del regalingo, sin distinguir mayúsculas), `tipo` (`movil` o `papel`), `token` (cookie; nulo en los de papel), `unido_en`
 - **Regalo:** `id`, `regalingo_id`, `numero` (nulo en la inscripción; 1..X, asignado al azar al empezar la votación), `foto` y `miniatura` (opcionales), `subido_por` (`admin` o `jugador`), `propietario_id` (nulo hasta que se identifica; único), `revelado` (sí/no)
 - **Voto:** `id`, `regalingo_id`, `votante_id`, `regalo_id`, `votado_id` (nulo si es un salto), `es_mio` (sí/no: el jugador ha pulsado "Es el mío"), `introducido_por_admin` (sí/no), `actualizado_en`
   - único por (`votante`, `regalo`): un voto por regalo
@@ -109,9 +109,9 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 - [x] 0.5 Script `./arrancar.sh` que arranca el servidor en `0.0.0.0` y muestra la dirección para los móviles
 
 ### Fase 1: Base de datos
-- [ ] 1.1 Modelos SQLModel (Regalingo, Jugador, Regalo, Voto, Premio especial) con sus restricciones
-- [ ] 1.2 Creación de la BD SQLite al arrancar
-- [ ] 1.3 Tests de los modelos y de las restricciones
+- [x] 1.1 Modelos SQLModel (Regalingo, Jugador, Regalo, Voto, Premio especial) con sus restricciones
+- [x] 1.2 Creación de la BD SQLite al arrancar (claves foráneas activadas y modo WAL)
+- [x] 1.3 Tests de los modelos y de las restricciones
 
 ### Fase 2: Crear y administrar un regalingo
 - [ ] 2.1 Formulario "Nuevo regalingo" → genera `codigo` y `admin_token`
@@ -163,3 +163,4 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 - [ ] 7.3 Instrucciones en el README: instalación, arranque, firewall, misma Wi-Fi
 - [ ] 7.4 (Opcional) Exportar los resultados y hacer copia de seguridad de la BD
 - [ ] 7.5 (Opcional) `Dockerfile` y `compose.yaml`, con la carpeta `data/` como volumen y `REGALINGO_URL_PUBLICA` configurada
+- [ ] 7.6 Migraciones de la base de datos con Alembic antes de la primera partida real, para poder cambiar las tablas sin perder los regalingos guardados (mientras tanto, si cambian los modelos, basta con borrar `data/`)
