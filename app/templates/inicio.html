@@ -5,11 +5,50 @@
   <p>Adivina quién ha traído cada regalo.</p>
 </hgroup>
 
+{% if local %}
 <article>
-  <p>Los jugadores se conectan desde el móvil, en la misma Wi-Fi que este portátil, a:</p>
-  <p class="url-publica"><strong>{{ url_publica }}</strong></p>
+  <h2>Nuevo regalingo</h2>
+  <form method="post" action="/regalingos">
+    <fieldset role="group">
+      <input name="nombre" placeholder="Nombre, p. ej. Navidad 2026" required autofocus>
+      <button type="submit">Crear</button>
+    </fieldset>
+  </form>
+  <small>Los jugadores se conectarán desde el móvil, en la misma Wi-Fi que este portátil, a
+    <strong>{{ url_publica }}</strong></small>
   {% if sin_red %}
-  <p class="aviso">No se ha detectado ninguna red. Conecta el portátil a la Wi-Fi y recarga la página.</p>
+  <p class="error">No se ha detectado ninguna red. Conecta el portátil a la Wi-Fi y recarga la página.</p>
   {% endif %}
 </article>
+
+{% if regalingos %}
+<h2>Regalingos guardados</h2>
+<table>
+  <thead><tr><th>Nombre</th><th>Creado</th><th>Fase</th><th>Jugadores</th></tr></thead>
+  <tbody>
+  {% for r, n_jugadores in regalingos %}
+    <tr>
+      <td><a href="/admin/{{ r.admin_token }}">{{ r.nombre }}</a></td>
+      <td>{{ r.creado_en.strftime("%d/%m/%Y") }}</td>
+      <td>{{ NOMBRES_ESTADO[r.estado] }}</td>
+      <td>{{ n_jugadores }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% else %}
+<article>
+  <h2>Unirse a un regalingo</h2>
+  <p>Escanea el QR de la pantalla o escribe el código del regalingo.</p>
+  <form method="get" action="/unirse">
+    <fieldset role="group">
+      <input name="codigo" value="{{ codigo }}" placeholder="Código" required
+             autocapitalize="characters" autocomplete="off" class="codigo">
+      <button type="submit">Entrar</button>
+    </fieldset>
+  </form>
+</article>
+{% endif %}
 {% endblock %}
