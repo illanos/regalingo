@@ -29,7 +29,23 @@ Regalingo funciona en una red local: el portátil hace de servidor y los jugador
    ./arrancar.sh
    ```
    La primera vez descarga Python y las dependencias. Al arrancar muestra la dirección a la que se conectan los móviles, por ejemplo `http://192.168.1.150:8000`. En Windows o Mac, usa `uv run python -m app`.
-3. Si los móviles no consiguen conectar, revisa que el cortafuegos del portátil permita conexiones al puerto 8000.
+3. Abre el puerto en el cortafuegos del portátil para que los móviles de la Wi-Fi puedan conectarse (ver abajo).
+
+### Abrir el puerto en el cortafuegos
+
+Para que la app sea visible desde la red interna, el cortafuegos del portátil tiene que permitir conexiones al puerto 8000. En Ubuntu, con `ufw`, permitiendo solo los equipos de tu red local:
+
+```bash
+sudo ufw allow from 192.168.1.0/24 to any port 8000 proto tcp
+```
+
+Cambia `192.168.1.0/24` por la red de tu Wi-Fi: son los tres primeros números de la dirección que muestra `./arrancar.sh` al arrancar, seguidos de `.0/24` (por ejemplo, si muestra `http://192.168.0.23:8000`, usa `192.168.0.0/24`). Si cambiaste el puerto con `REGALINGO_PUERTO`, usa ese.
+
+Cuando termine la partida, puedes volver a cerrarlo:
+
+```bash
+sudo ufw delete allow from 192.168.1.0/24 to any port 8000 proto tcp
+```
 
 La configuración se puede cambiar con un fichero `.env` (ver [.env.example](.env.example)). Las partidas y las fotos se guardan en la carpeta `data/`.
 
