@@ -8,12 +8,13 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from app.fotos import ErrorFoto
 from app.inscripcion import (
     alta_jugador_papel,
+    obtener_jugador,
     anadir_regalos_admin,
     borrar_jugador,
     borrar_regalo,
     renombrar_jugador,
 )
-from app.modelos import Estado, Regalingo
+from app.modelos import Estado, Regalingo, TipoJugador
 from app.partida import (
     ErrorPartida,
     actualizar_ajustes,
@@ -21,6 +22,14 @@ from app.partida import (
     jugadores,
     paso_siguiente,
     regalos,
+)
+from app.votacion import (
+    ES_MIO,
+    estado_votos,
+    puede_decir_es_mio,
+    regalos_a_votar,
+    rellenar_votos,
+    votos_de,
 )
 from app.web import AjustesApp, RegalingoAdmin, Sesion, leer_fotos, plantillas, url_jugadores
 
@@ -37,6 +46,9 @@ def _panel(request: Request, sesion, ajustes, regalingo: Regalingo, error: str |
             "jugadores": jugadores(sesion, regalingo),
             "regalos": regalos(sesion, regalingo),
             "paso": paso_siguiente(sesion, regalingo),
+            "estado_votos": estado_votos(sesion, regalingo)
+            if regalingo.estado == Estado.VOTACION
+            else [],
             "url_jugadores": url_jugadores(ajustes, regalingo),
             "error": error,
         },
@@ -162,4 +174,68 @@ def quitar_regalo(
         borrar_regalo(sesion, regalingo, regalo_id, ajustes.carpeta_fotos)
     except ErrorPartida as e:
         return _panel(request, sesion, ajustes, regalingo, error=str(e))
+    return _volver(regalingo)
+
+
+# --- Votos en papel y votos que faltan ---
+
+
+def _formulario_votos(
+    request: Request, sesion, regalingo: Regalingo, jugador_id: int, error=None, elecciones=None
+):
+    jugador = obtener_jugador(sesion, regalingo, jugador_id)
+    votos = votos_de(sesion, jugador)
+    en_papel = jugador.tipo == TipoJugador.PAPEL
+    a_votar = regalos_a_votar(sesion, regalingo, jugador)
+    if not en_papel:
+        # De los jugadores con móvil solo se ven los regalos que les faltan
+        # y los nombres que no han usado: sus votos son secretos.
+        a_votar = [g for g in a_votar if g.id not in votos]
+    usados = {v.votado_id or ES_MIO for v in votos.values()} if not en_papel else set()
+    otros = sorted(
+        (j for j in jugadores(sesion, regalingo) if j.id != jugador.id and j.id not in usados),
+        key=lambda j: j.nombre.lower(),
+    )
+    return plantillas.TemplateResponse(
+        request,
+        "admin/votos.html",
+        {
+            "regalingo": regalingo,
+            "jugador": jugador,
+            "en_papel": en_papel,
+            "a_votar": a_votar,
+            # Lo que sale elegido en cada regalo: lo enviado si hubo un error, o los votos en papel.
+            "elegido": {k: str(v) for k, v in elecciones.items()}
+            if elecciones is not None
+            else {g: str(v.votado_id or ES_MIO) for g, v in votos.items()} if en_papel else {},
+            "otros": otros,
+            "puede_es_mio": ES_MIO not in usados and puede_decir_es_mio(sesion, jugador),
+            "ES_MIO": ES_MIO,
+            "error": error,
+        },
+        status_code=400 if error else 200,
+    )
+
+
+@router.get("/votos/{jugador_id}", response_class=HTMLResponse)
+def ver_votos(request: Request, sesion: Sesion, regalingo: RegalingoAdmin, jugador_id: int):
+    try:
+        return _formulario_votos(request, sesion, regalingo, jugador_id)
+    except ErrorPartida:
+        return _volver(regalingo)
+
+
+@router.post("/votos/{jugador_id}")
+async def guardar_votos(request: Request, sesion: Sesion, regalingo: RegalingoAdmin, jugador_id: int):
+    formulario = await request.form()
+    elecciones = {
+        int(clave.removeprefix("regalo_")): str(valor)
+        for clave, valor in formulario.items()
+        if clave.startswith("regalo_") and clave.removeprefix("regalo_").isdigit()
+    }
+    try:
+        jugador = obtener_jugador(sesion, regalingo, jugador_id)
+        rellenar_votos(sesion, regalingo, jugador, elecciones)
+    except ErrorPartida as e:
+        return _formulario_votos(request, sesion, regalingo, jugador_id, str(e), elecciones)
     return _volver(regalingo)

@@ -23,7 +23,7 @@ El administrador decide cuándo se pasa de una fase a la siguiente. Dentro de ca
    Los regalos solo se pueden añadir en esta fase. Para pasar a la siguiente tiene que haber **al menos 3 jugadores** y **tantos regalos como jugadores** (sin contar al administrador).
 2. **Votación.** Al empezar, los regalos se **ordenan al azar** y se les asigna su número definitivo, el que apuntan los jugadores en papel. Los regalos están en la habitación, a la vista de todos: el administrador los coloca o los marca con su número, y así cada jugador sabe cuál es el suyo. Cada jugador vota de quién cree que es cada uno de los **otros** regalos, usando los nombres de los demás jugadores:
    - si el jugador añadió su propio regalo, ese regalo no le sale para votar;
-   - si lo añadió el administrador, le sale como los demás y tiene un botón **"Es el mío"** para saltarlo. Ese salto queda guardado en secreto y sirve para identificar el regalo en la revelación.
+   - si no añadió su regalo, tiene un botón **"Es el mío"** para saltar el suyo. Ese salto queda guardado en secreto y sirve para identificar el regalo en la revelación. El botón sale en todos los regalos, no solo en los que añadió el administrador: si no, se sabría qué regalos añadieron los jugadores.
    - Cada nombre se usa **una sola vez**. Cambiar de opinión es sencillo: si eliges un nombre que ya habías puesto en otro regalo, se mueve a este y el otro regalo queda sin voto, marcado como pendiente.
    - Cada jugador vota a su ritmo y puede ir adelante y atrás para cambiar sus votos.
    - Durante la votación los votos de cada jugador solo los ve ese jugador. El administrador solo ve **si falta algún voto**: qué jugadores han votado todos los regalos y a cuáles les falta alguno.
@@ -133,15 +133,15 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 
 ### Fase 4: Votación
 - [x] 4.1 Al abrir la votación: ordenar los regalos al azar y asignarles su número
-- [ ] 4.1b Mostrar en el panel la lista para colocar o marcar los regalos de la habitación
-- [ ] 4.2 Pantalla de juego: cuadrícula con todos los regalos numerados (los que no tienen foto, solo con su número) y la lista de jugadores, para que los de papel puedan apuntar
-- [ ] 4.3 Votación en el móvil: foto de cada regalo con la lista de nombres; navegación libre adelante y atrás
-- [ ] 4.4 Cambio sencillo de votos: elegir un nombre ya usado lo mueve a este regalo y deja el otro pendiente; resumen con todos los votos para revisarlos
-- [ ] 4.5 Botón "Es el mío" en los regalos que añadió el administrador (solo si el jugador no ha añadido el suyo)
-- [ ] 4.6 Indicador de progreso en el móvil ("has votado 5 de 9") y aviso de los regalos pendientes
-- [ ] 4.7 Cuadro de control del administrador: jugadores × regalos, marcando solo si cada casilla está completa o no (voto o "Es el mío"), sin mostrar a quién se ha votado
-- [ ] 4.8 Introducción rápida de votos desde el panel (jugadores en papel o votos que falten): elegir jugador y rellenar un formulario con todos los regalos (número y miniatura) y un desplegable de nombres en cada uno, con la opción "Es el mío", pensado para hacerse rápido con el teclado
-- [ ] 4.9 Validaciones en el servidor: un voto por regalo, cada nombre una vez, no votarse a sí mismo, un solo "Es el mío", no votar el regalo que añadió uno mismo, solo en estado `votacion`
+- [x] 4.1b Mostrar en el panel la lista para colocar o marcar los regalos de la habitación
+- [x] 4.2 Pantalla de juego: cuadrícula con todos los regalos numerados (los que no tienen foto, solo con su número) y la lista de jugadores, para que los de papel puedan apuntar
+- [x] 4.3 Votación en el móvil: foto de cada regalo con la lista de nombres; navegación libre adelante y atrás
+- [x] 4.4 Cambio sencillo de votos: elegir un nombre ya usado lo mueve a este regalo y deja el otro pendiente; resumen con todos los votos para revisarlos
+- [x] 4.5 Botón "Es el mío" en todos los regalos (solo si el jugador no ha añadido el suyo, para no delatar qué regalos añadieron los jugadores)
+- [x] 4.6 Indicador de progreso en el móvil ("has votado 5 de 9") y aviso de los regalos pendientes
+- [x] 4.7 Cuadro de control del administrador: jugadores × regalos, marcando solo si cada casilla está completa o no (voto o "Es el mío"), sin mostrar a quién se ha votado; el regalo que añadió cada jugador sale como completo para no delatar cuál es
+- [x] 4.8 Introducción rápida de votos desde el panel (jugadores en papel o votos que falten): elegir jugador y rellenar un formulario con todos los regalos (número y miniatura) y un desplegable de nombres en cada uno, con la opción "Es el mío", pensado para hacerse rápido con el teclado
+- [x] 4.9 Validaciones en el servidor: un voto por regalo, cada nombre una vez, no votarse a sí mismo, un solo "Es el mío", no votar el regalo que añadió uno mismo, solo en estado `votacion`
 - [x] 4.10 Cerrar la votación; si faltan votos, pedir confirmación
 
 ### Fase 5: Revelación

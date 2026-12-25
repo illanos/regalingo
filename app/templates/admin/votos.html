@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Votos de {{ jugador.nombre }} · {{ regalingo.nombre }}{% endblock %}
+{% block contenido %}
+<p><a href="/admin/{{ regalingo.admin_token }}">← Volver al panel</a></p>
+<hgroup>
+  <h1>Votos de {{ jugador.nombre }}</h1>
+  {% if en_papel %}
+  <p>Copia los votos de su papel. Al escribir la primera letra de un nombre en cada desplegable se selecciona.</p>
+  {% else %}
+  <p>Solo se muestran los regalos que le faltan y los nombres que no ha usado: sus votos son secretos.</p>
+  {% endif %}
+</hgroup>
+
+{% if a_votar %}
+<form method="post" action="/admin/{{ regalingo.admin_token }}/votos/{{ jugador.id }}">
+  <table class="tabla-votos">
+    <tbody>
+    {% for g in a_votar %}
+      <tr>
+        <td>{% if g.miniatura %}<img src="/media/{{ g.miniatura }}" alt="">{% else %}<span class="sin-foto">{{ g.numero }}</span>{% endif %}</td>
+        <th scope="row"><label for="regalo_{{ g.id }}">Regalo {{ g.numero }}</label></th>
+        <td>
+          <select id="regalo_{{ g.id }}" name="regalo_{{ g.id }}" {% if loop.first %}autofocus{% endif %}>
+            <option value="">— Sin votar —</option>
+            {% for j in otros %}
+            <option value="{{ j.id }}" {% if elegido.get(g.id) == j.id|string %}selected{% endif %}>{{ j.nombre }}</option>
+            {% endfor %}
+            {% if puede_es_mio %}
+            <option value="{{ ES_MIO }}" {% if elegido.get(g.id) == ES_MIO %}selected{% endif %}>Es el mío</option>
+            {% endif %}
+          </select>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <button type="submit">Guardar votos</button>
+</form>
+{% else %}
+<p>No le falta ningún voto.</p>
+{% endif %}
+{% endblock %}

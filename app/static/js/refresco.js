@@ -1,3 +1,11 @@
+// Los avisos llegan en la dirección (?aviso=...). Una vez mostrados, se quitan
+// de la dirección para que no se repitan al recargar ni al refrescar.
+const direccion = new URL(location.href);
+if (direccion.searchParams.has("aviso")) {
+  direccion.searchParams.delete("aviso");
+  history.replaceState(null, "", direccion);
+}
+
 // Actualiza solo las zonas marcadas con data-refresco="<segundos>" sin recargar
 // la página: pide la misma página al servidor y cambia el contenido de esa zona
 // si ha cambiado. No refresca mientras el usuario está usando algo de esa zona

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block titulo %}{{ regalingo.nombre }} · Regalingo{% endblock %}
 {% block contenido %}
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
 <div id="vivo" data-refresco="3">
   <hgroup>
     <h1>Hola, {{ jugador.nombre }}</h1>
@@ -49,7 +50,34 @@
   </article>
 
   {% elif regalingo.estado == "votacion" %}
-  <article><p>¡La votación está abierta! Muy pronto podrás votar desde aquí.</p></article>
+  <article>
+    <header><strong>Has votado {{ n_votados }} de {{ a_votar|length }}</strong></header>
+    <progress value="{{ n_votados }}" max="{{ a_votar|length }}"></progress>
+    {% if pendiente %}
+    <a href="/r/{{ regalingo.codigo }}/regalo/{{ pendiente.numero }}" role="button" class="ancho">
+      {% if n_votados %}Seguir votando{% else %}Empezar a votar{% endif %}</a>
+    {% else %}
+    <p>¡Ya has votado todos! Puedes cambiar tus votos hasta que se cierre la votación.</p>
+    {% endif %}
+  </article>
+
+  <article>
+    <header><strong>Tus votos</strong> <small>(solo los ves tú)</small></header>
+    <ul class="lista-votos">
+      {% for g in a_votar %}
+      {% set v = votos.get(g.id) %}
+      <li>
+        <a href="/r/{{ regalingo.codigo }}/regalo/{{ g.numero }}">
+          {% if g.miniatura %}<img src="/media/{{ g.miniatura }}" alt="">{% else %}<span class="sin-foto">{{ g.numero }}</span>{% endif %}
+          <span>Regalo {{ g.numero }}</span>
+          {% if not v %}<span class="pendiente">Sin votar</span>
+          {% elif v.es_mio %}<strong>Es el mío</strong>
+          {% else %}<strong>{{ nombres[v.votado_id] }}</strong>{% endif %}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </article>
   {% elif regalingo.estado == "revelacion" %}
   <article><p>Mira la pantalla: se están revelando los regalos.</p></article>
   {% elif regalingo.estado == "premios" %}

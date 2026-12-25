@@ -23,6 +23,20 @@
   </div>
   {% elif regalingo.estado == "votacion" %}
   <p class="grande">¡A votar! ¿Quién ha traído cada regalo?</p>
+  <ul class="regalos regalos-pantalla">
+    {% for g in regalos %}
+    <li>
+      {% if g.miniatura %}
+      <img src="/media/{{ g.miniatura }}" alt="Regalo {{ g.numero }}">
+      <span class="numero">{{ g.numero }}</span>
+      {% else %}<div class="sin-foto">{{ g.numero }}</div>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="contadores">Han terminado {{ terminados|length }} de {{ jugadores|length }}</p>
+  <ul class="chips">
+    {% for j in jugadores %}<li class="{% if j.id in terminados %}terminado{% endif %}">{% if j.id in terminados %}✓ {% endif %}{{ j.nombre }}</li>{% endfor %}
+  </ul>
   {% elif regalingo.estado == "revelacion" %}
   <p class="grande">Revelación: ¿de quién es cada regalo?</p>
   {% elif regalingo.estado == "premios" %}
