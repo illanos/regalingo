@@ -91,6 +91,14 @@ def votar(
         votado_id = _votado(sesion, regalingo, jugador, eleccion)
         movidos = [v for v in votos.values() if v.votado_id == votado_id and v.regalo_id != regalo.id]
 
+    anterior = votos.get(regalo.id)
+    if not por_admin:
+        cambiado = anterior is not None and (anterior.es_mio, anterior.votado_id) != (
+            eleccion == ES_MIO,
+            votado_id,
+        )
+        jugador.cambios_voto += len(movidos) + (1 if cambiado else 0)
+        sesion.add(jugador)
     pendientes = [sesion.get(Regalo, v.regalo_id) for v in movidos]
     for voto in movidos:
         sesion.delete(voto)
