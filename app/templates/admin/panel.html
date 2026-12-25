@@ -64,6 +64,9 @@
 
     <article>
       <header><strong>Regalos ({{ regalos|length }})</strong></header>
+      {% if regalingo.estado == "votacion" %}
+      <p><small>Pon a cada regalo de la habitación su número, como aparece aquí y en la pantalla de juego.</small></p>
+      {% endif %}
       {% if regalos %}
       <ul class="regalos">
         {% for g in regalos %}
@@ -73,7 +76,7 @@
           {% else %}
           <div class="sin-foto">{% if g.numero %}{{ g.numero }}{% else %}Sin foto{% endif %}</div>
           {% endif %}
-          {% if g.numero %}<span class="numero">{{ g.numero }}</span>{% endif %}
+          {% if g.numero and g.miniatura %}<span class="numero">{{ g.numero }}</span>{% endif %}
           {% if inscripcion %}
           <form method="post" action="/admin/{{ regalingo.admin_token }}/regalos/{{ g.id }}/borrar">
             <button type="submit" class="borrar" aria-label="Borrar regalo"
@@ -99,6 +102,38 @@
       {% endif %}
     </article>
   </div>
+
+  {% if estado_votos %}
+  <article>
+    <header><strong>Control de votos</strong>
+      <small>· solo se ve si falta algún voto, nunca a quién se ha votado</small></header>
+    <div class="overflow-auto">
+    <table class="control-votos">
+      <thead>
+        <tr><th>Jugador</th>{% for g in regalos %}<th>{{ g.numero }}</th>{% endfor %}<th>Faltan</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for e in estado_votos %}
+        <tr>
+          <th scope="row">{{ e.jugador.nombre }}{% if e.jugador.tipo == "papel" %} <small>(papel)</small>{% endif %}</th>
+          {% for g in regalos %}
+          <td class="{% if g.id in e.completos %}hecho{% else %}falta{% endif %}">{% if g.id in e.completos %}✓{% else %}·{% endif %}</td>
+          {% endfor %}
+          <td>{% if e.faltan %}{{ e.faltan }}{% else %}✓{% endif %}</td>
+          <td>
+            {% if e.jugador.tipo == "papel" %}
+            <a href="/admin/{{ regalingo.admin_token }}/votos/{{ e.jugador.id }}">Introducir votos</a>
+            {% elif e.faltan %}
+            <a href="/admin/{{ regalingo.admin_token }}/votos/{{ e.jugador.id }}">Rellenar los que faltan</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </article>
+  {% endif %}
 
   {% if paso.destino %}
   <article>

@@ -6,8 +6,8 @@ import qrcode
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, Response
 
-from app.modelos import Jugador, Regalo
-from app.partida import contar, jugadores
+from app.modelos import Estado, Jugador, Regalo
+from app.partida import contar, jugadores, regalos, votos_que_faltan
 from app.web import AjustesApp, RegalingoPublico, Sesion, plantillas, url_jugadores
 
 router = APIRouter()
@@ -22,6 +22,10 @@ def pantalla(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: R
         {
             "regalingo": regalingo,
             "jugadores": jugadores(sesion, regalingo),
+            "regalos": regalos(sesion, regalingo),
+            "terminados": {j for j, n in votos_que_faltan(sesion, regalingo).items() if n == 0}
+            if regalingo.estado == Estado.VOTACION
+            else set(),
             "n_jugadores": contar(sesion, Jugador, regalingo),
             "n_regalos": contar(sesion, Regalo, regalingo),
             "url_jugadores": url_jugadores(ajustes, regalingo),

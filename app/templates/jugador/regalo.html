@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Regalo {{ regalo.numero }} · {{ regalingo.nombre }}{% endblock %}
+{% block contenido %}
+<nav class="navegacion-regalos" aria-label="Regalos">
+  {% if anterior %}<a href="/r/{{ regalingo.codigo }}/regalo/{{ anterior.numero }}">← {{ anterior.numero }}</a>{% else %}<span></span>{% endif %}
+  <a href="/r/{{ regalingo.codigo }}">Todos ({{ n_votados }}/{{ a_votar|length }})</a>
+  {% if siguiente %}<a href="/r/{{ regalingo.codigo }}/regalo/{{ siguiente.numero }}">{{ siguiente.numero }} →</a>{% else %}<span></span>{% endif %}
+</nav>
+
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+
+<h1>Regalo {{ regalo.numero }}</h1>
+{% if regalo.foto %}
+<img class="foto-votar" src="/media/{{ regalo.foto }}" alt="Foto del regalo {{ regalo.numero }}">
+{% else %}
+<div class="sin-foto foto-votar">{{ regalo.numero }}</div>
+{% endif %}
+
+<form method="post" action="/r/{{ regalingo.codigo }}/regalo/{{ regalo.numero }}" class="elecciones">
+  <p><strong>¿Quién lo ha traído?</strong></p>
+  {% for j in otros %}
+  {% set actual = voto and voto.votado_id == j.id %}
+  <button type="submit" name="eleccion" value="{{ j.id }}"
+          class="{% if actual %}actual{% else %}outline{% endif %}"
+          {% if actual %}aria-pressed="true"{% endif %}>
+    {{ j.nombre }}
+    {% if j.id in usado_en %}<small>en el regalo {{ usado_en[j.id] }}</small>{% endif %}
+  </button>
+  {% endfor %}
+  {% if puede_es_mio %}
+  {% set actual = voto and voto.es_mio %}
+  <button type="submit" name="eleccion" value="{{ ES_MIO }}"
+          class="es-mio {% if actual %}actual{% else %}outline secondary{% endif %}"
+          {% if actual %}aria-pressed="true"{% endif %}>
+    Es el mío
+    {% if ES_MIO in usado_en %}<small>en el regalo {{ usado_en[ES_MIO] }}</small>{% endif %}
+  </button>
+  {% endif %}
+</form>
+<p><small>Si eliges un nombre que ya habías puesto en otro regalo, se mueve a este y el otro queda sin votar.</small></p>
+{% endblock %}

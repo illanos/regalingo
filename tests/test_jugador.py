@@ -185,4 +185,4 @@ def test_partida_completa_de_inscripcion(cliente, movil, nuevo, sesion):
     assert respuesta.status_code == 303
     sesion.refresh(r)
     assert r.estado == Estado.VOTACION
-    assert "La votación está abierta" in movil.get(f"/r/{r.codigo}").text
+    assert "Has votado 0 de 2" in movil.get(f"/r/{r.codigo}").text

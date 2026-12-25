@@ -174,3 +174,116 @@ article > .sin-foto {
   width: min(14rem, 100%);
   margin-bottom: 1rem;
 }
+
+/* Votación en el móvil */
+.ancho {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+.lista-votos {
+  padding: 0;
+}
+.lista-votos li {
+  list-style: none;
+  border-bottom: 1px solid var(--pico-muted-border-color);
+}
+.lista-votos a {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  text-decoration: none;
+  color: inherit;
+}
+.lista-votos img,
+.lista-votos .sin-foto,
+.tabla-votos img,
+.tabla-votos .sin-foto {
+  width: 3rem;
+  height: 3rem;
+  object-fit: cover;
+  border-radius: var(--pico-border-radius);
+  font-size: 1rem;
+}
+.pendiente {
+  color: var(--pico-muted-color);
+  font-style: italic;
+}
+.navegacion-regalos {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.foto-votar {
+  display: block;
+  width: 100%;
+  max-height: 55vh;
+  object-fit: contain;
+  margin-bottom: 1rem;
+  border-radius: var(--pico-border-radius);
+}
+div.foto-votar {
+  aspect-ratio: 2;
+  font-size: 4rem;
+  font-weight: bold;
+}
+.elecciones button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  text-align: left;
+}
+.elecciones button small {
+  opacity: 0.75;
+}
+.elecciones .es-mio {
+  margin-top: 1rem;
+}
+
+/* Control de votos del administrador */
+.control-votos td,
+.control-votos th {
+  text-align: center;
+  padding: 0.3rem 0.5rem;
+}
+.control-votos th[scope="row"] {
+  text-align: left;
+  white-space: nowrap;
+}
+.control-votos .hecho {
+  color: var(--pico-ins-color);
+}
+.control-votos .falta {
+  color: var(--pico-del-color);
+  font-weight: bold;
+}
+
+/* Pantalla de juego durante la votación */
+.regalos-pantalla {
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+}
+.regalos-pantalla .numero {
+  font-size: 1.75rem;
+  padding: 0 0.9rem;
+}
+.regalos-pantalla .sin-foto {
+  font-size: 3.5rem;
+  font-weight: bold;
+}
+.chips li.terminado {
+  background: var(--pico-ins-color);
+  color: white;
+}
+
+/* Votos en papel: columnas de la foto y del número estrechas */
+.tabla-votos td:first-child {
+  width: 4rem;
+}
+.tabla-votos th {
+  width: 8rem;
+  white-space: nowrap;
+}
