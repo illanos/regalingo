@@ -1,0 +1,29 @@
+[project]
+name = "regalingo"
+version = "0.1.0"
+description = "App web para organizar partidas de Regalingo en una red local"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.168.4",
+    "jinja2>=3.1.6",
+    "pillow>=13.0.0",
+    "pillow-heif>=1.9.0",
+    "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.37",
+    "qrcode[pil]>=8.3.1",
+    "sqlmodel>=0.0.51",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.2",
+    "pytest>=9.2.0",
+]

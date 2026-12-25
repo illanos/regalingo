@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block contenido %}
+<hgroup>
+  <h1>🎁 Regalingo</h1>
+  <p>Adivina quién ha traído cada regalo.</p>
+</hgroup>
+
+<article>
+  <p>Los jugadores se conectan desde el móvil, en la misma Wi-Fi que este portátil, a:</p>
+  <p class="url-publica"><strong>{{ url_publica }}</strong></p>
+  {% if sin_red %}
+  <p class="aviso">No se ha detectado ninguna red. Conecta el portátil a la Wi-Fi y recarga la página.</p>
+  {% endif %}
+</article>
+{% endblock %}
