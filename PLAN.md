@@ -90,7 +90,7 @@ Decididas:
 - **Empates: a partes iguales** entre los empatados (se suman los premios de los puestos que ocupan).
 - **Si no hay premios para todos, solo hay premios para el podio.**
 
-Propuesta concreta, pendiente de confirmar (con X premios, J jugadores y T trofeos entregados):
+Regla concreta, confirmada (con X premios, J jugadores y T trofeos entregados):
 
 1. Si **X < J**, todos los premios van al podio.
 2. Si no, el **podio se lleva el 60 %** de los premios (porcentaje configurable) y los **trofeos el 40 %**:
@@ -116,7 +116,6 @@ Se puede volver a ver al final. Los jugadores en papel no tienen móvil: su resu
 
 ## Dudas abiertas
 
-- Confirmar la propuesta concreta del reparto de premios (sección anterior).
 - Lista y títulos de los trofeos especiales.
 
 ## Decisiones técnicas
