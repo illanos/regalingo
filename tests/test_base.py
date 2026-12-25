@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from app.config import Ajustes
 from app.main import crear_app
 from app.red import detectar_ip_local, url_publica
+from tests.conftest import IP_PORTATIL
 
 
 def test_inicio_responde(cliente):
@@ -27,9 +28,11 @@ def test_crea_carpeta_de_datos(ajustes, cliente):
 
 
 def test_url_publica_configurada_a_mano(tmp_path):
-    ajustes = Ajustes(_env_file=None, url_publica="http://regalingo.local:9000/")
+    ajustes = Ajustes(
+        _env_file=None, carpeta_datos=tmp_path / "data", url_publica="http://regalingo.local:9000/"
+    )
     assert url_publica(ajustes) == "http://regalingo.local:9000"
-    with TestClient(crear_app(ajustes)) as c:
+    with TestClient(crear_app(ajustes), client=IP_PORTATIL) as c:
         assert "http://regalingo.local:9000" in c.get("/").text
 
 

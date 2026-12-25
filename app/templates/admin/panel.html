@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block titulo %}{{ regalingo.nombre }} · Administración{% endblock %}
+{% block contenido %}
+<hgroup>
+  <h1>🎁 {{ regalingo.nombre }}</h1>
+  <p>Panel del administrador · código <strong class="codigo">{{ regalingo.codigo }}</strong></p>
+</hgroup>
+
+<ol class="fases" aria-label="Fases de la partida">
+  {% for e in estados %}
+  <li class="{% if e == regalingo.estado %}actual{% endif %}"
+      {% if e == regalingo.estado %}aria-current="step"{% endif %}>{{ NOMBRES_ESTADO[e] }}</li>
+  {% endfor %}
+</ol>
+
+<p>
+  <a href="/pantalla/{{ regalingo.codigo }}" target="_blank" role="button">Abrir la pantalla de juego</a>
+  <small>Ábrela en la tele o en otra ventana: no muestra los controles.</small>
+</p>
+
+<div id="vivo" data-refresco="3">
+  <div class="grid">
+    <article>
+      <header><strong>Jugadores ({{ jugadores|length }})</strong></header>
+      {% if jugadores %}
+      <ul>
+        {% for j in jugadores %}
+        <li>{{ j.nombre }}{% if j.tipo == "papel" %} <small>(papel)</small>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p><small>Todavía no se ha unido nadie.</small></p>
+      {% endif %}
+    </article>
+    <article>
+      <header><strong>Regalos ({{ regalos|length }})</strong></header>
+      {% if not regalos %}<p><small>Todavía no hay regalos.</small></p>{% endif %}
+    </article>
+  </div>
+
+  {% if paso.destino %}
+  <article>
+    <header><strong>Siguiente fase: {{ NOMBRES_ESTADO[paso.destino] }}</strong></header>
+    {% for b in paso.bloqueos %}<p class="error">✗ {{ b }}</p>{% endfor %}
+    {% for a in paso.avisos %}<p class="aviso">⚠ {{ a }}</p>{% endfor %}
+    <form method="post" action="/admin/{{ regalingo.admin_token }}/avanzar">
+      {% if paso.avisos %}
+      <label><input type="checkbox" name="forzar" value="true" required> Entendido, pasar igualmente</label>
+      {% endif %}
+      <button type="submit" {% if paso.bloqueos %}disabled{% endif %}>
+        Pasar a {{ NOMBRES_ESTADO[paso.destino] }}
+      </button>
+    </form>
+  </article>
+  {% endif %}
+</div>
+
+<details>
+  <summary>Enlaces y ajustes</summary>
+  <p>Enlace para los jugadores: <a href="{{ url_jugadores }}">{{ url_jugadores }}</a></p>
+  <p><strong>Guarda el enlace de esta página:</strong> es el único acceso al panel del administrador.
+    Desde este portátil también lo encuentras en la <a href="/">página de inicio</a>.</p>
+  {% if regalingo.estado != "finalizado" %}
+  <form method="post" action="/admin/{{ regalingo.admin_token }}/ajustes">
+    <label>Nombre <input name="nombre" value="{{ regalingo.nombre }}" required></label>
+    <div class="grid">
+      <label>Puestos en el podio
+        <input type="number" name="top_n" min="1" value="{{ regalingo.top_n }}" required></label>
+      <label>Puntos por acierto
+        <input type="number" name="puntos_acierto" min="0" value="{{ regalingo.puntos_acierto }}" required></label>
+      <label>Puntos máximos del dueño
+        <input type="number" name="puntos_dueno_max" min="0" value="{{ regalingo.puntos_dueno_max }}" required></label>
+    </div>
+    <button type="submit" class="secondary">Guardar ajustes</button>
+  </form>
+  {% endif %}
+</details>
+{% endblock %}

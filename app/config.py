@@ -36,6 +36,11 @@ class Ajustes(BaseSettings):
     # a mano en Docker o en un servidor web, donde la detección no sirve.
     url_publica: str | None = None
 
+    # Crear regalingos y ver la lista de los guardados solo desde el propio
+    # portátil. Hay que desactivarlo en Docker o en un servidor web, donde
+    # las peticiones no llegan desde localhost.
+    admin_solo_local: bool = True
+
     @property
     def ruta_bd(self) -> Path:
         return self.carpeta_datos / "regalingo.db"

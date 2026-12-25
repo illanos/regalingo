@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}{{ regalingo.nombre }} · Pantalla de juego{% endblock %}
+{% block clase_body %}pantalla{% endblock %}
+{% block contenido %}
+<div id="vivo" data-refresco="3">
+  <hgroup>
+    <h1>🎁 {{ regalingo.nombre }}</h1>
+    <p>{{ NOMBRES_ESTADO[regalingo.estado] }}</p>
+  </hgroup>
+
+  {% if regalingo.estado == "inscripcion" %}
+  <div class="pantalla-qr">
+    <img src="/r/{{ regalingo.codigo }}/qr.png" alt="QR para unirse al regalingo">
+    <div>
+      <p>Escanea el QR con el móvil para unirte</p>
+      <p class="url-publica">{{ url_jugadores }}</p>
+      <p>Código: <strong class="codigo">{{ regalingo.codigo }}</strong></p>
+      <p class="contadores">{{ n_jugadores }} jugadores · {{ n_regalos }} regalos</p>
+    </div>
+  </div>
+  {% elif regalingo.estado == "votacion" %}
+  <p class="grande">¡A votar! ¿Quién ha traído cada regalo?</p>
+  {% elif regalingo.estado == "revelacion" %}
+  <p class="grande">Revelación: ¿de quién es cada regalo?</p>
+  {% elif regalingo.estado == "premios" %}
+  <p class="grande">🏆 Entrega de premios</p>
+  {% else %}
+  <p class="grande">¡Gracias por jugar!</p>
+  {% endif %}
+</div>
+{% endblock %}

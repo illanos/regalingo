@@ -3,17 +3,14 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 
 from app.bd import crear_motor, crear_tablas
 from app.config import Ajustes, obtener_ajustes
-from app.red import detectar_ip_local, url_publica
+from app.rutas import admin, inicio, publico
 
 DIR_APP = Path(__file__).resolve().parent
-plantillas = Jinja2Templates(directory=DIR_APP / "templates")
 
 
 def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
@@ -32,17 +29,9 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
     app.state.ajustes = ajustes
     app.state.motor = motor
     app.mount("/static", StaticFiles(directory=DIR_APP / "static"), name="static")
-
-    @app.get("/", response_class=HTMLResponse)
-    def inicio(request: Request):
-        return plantillas.TemplateResponse(
-            request,
-            "inicio.html",
-            {
-                "url_publica": url_publica(ajustes),
-                "sin_red": not ajustes.url_publica and detectar_ip_local() is None,
-            },
-        )
+    app.include_router(inicio.router)
+    app.include_router(admin.router)
+    app.include_router(publico.router)
 
     @app.get("/salud")
     def salud():
