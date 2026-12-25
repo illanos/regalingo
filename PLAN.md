@@ -122,14 +122,14 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 - [x] 2.6 Ajustes del regalingo: nombre, `top_n`, valores de puntuación
 
 ### Fase 3: Inscripción
-- [ ] 3.1 Página de unión `/r/<codigo>`: formulario con el nombre → cookie con el token; si ya tiene cookie, entra directamente
-- [ ] 3.2 Alta de jugadores con papel desde el panel (solo el nombre); editar y borrar jugadores
-- [ ] 3.3 Impedir nombres duplicados
-- [ ] 3.4 Alta de regalos por el administrador: subir varias fotos a la vez o añadir regalos sin foto
-- [ ] 3.5 Alta anónima de su propio regalo por el jugador desde el móvil, con foto (cámara o galería) o sin ella; queda identificado sin mostrar el dueño
-- [ ] 3.6 Validar el tipo de archivo (JPEG, PNG, WebP, HEIC) y el tamaño máximo; corregir la orientación EXIF, redimensionar (p. ej. máx. 1600 px) y generar miniatura; guardar con nombre UUID y servir desde `/media/...`
-- [ ] 3.7 Reemplazar, quitar o borrar (el administrador cualquier regalo; el jugador solo el suyo)
-- [ ] 3.8 Contador "N jugadores · M regalos" en vivo y aviso de lo que falta para poder empezar
+- [x] 3.1 Página de unión `/r/<codigo>`: formulario con el nombre → cookie con el token; si ya tiene cookie, entra directamente
+- [x] 3.2 Alta de jugadores con papel desde el panel (solo el nombre); editar y borrar jugadores
+- [x] 3.3 Impedir nombres duplicados
+- [x] 3.4 Alta de regalos por el administrador: subir varias fotos a la vez o añadir regalos sin foto
+- [x] 3.5 Alta anónima de su propio regalo por el jugador desde el móvil, con foto (cámara o galería) o sin ella; queda identificado sin mostrar el dueño
+- [x] 3.6 Validar el tipo de archivo (JPEG, PNG, WebP, HEIC) y el tamaño máximo; corregir la orientación EXIF, redimensionar (p. ej. máx. 1600 px) y generar miniatura; guardar con nombre UUID y servir desde `/media/...`
+- [x] 3.7 Reemplazar, quitar o borrar (el administrador cualquier regalo; el jugador solo el suyo)
+- [x] 3.8 Contador "N jugadores · M regalos" en vivo y aviso de lo que falta para poder empezar
 
 ### Fase 4: Votación
 - [x] 4.1 Al abrir la votación: ordenar los regalos al azar y asignarles su número
@@ -165,3 +165,4 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 - [ ] 7.4 (Opcional) Exportar los resultados y hacer copia de seguridad de la BD
 - [ ] 7.5 (Opcional) `Dockerfile` y `compose.yaml`, con la carpeta `data/` como volumen y `REGALINGO_URL_PUBLICA` configurada
 - [ ] 7.6 Migraciones de la base de datos con Alembic antes de la primera partida real, para poder cambiar las tablas sin perder los regalingos guardados (mientras tanto, si cambian los modelos, basta con borrar `data/`)
+- [ ] 7.7 Recuperar el acceso de un jugador con móvil que cambia de navegador o borra las cookies (p. ej. un QR personal desde el panel)

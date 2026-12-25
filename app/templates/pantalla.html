@@ -16,6 +16,9 @@
       <p class="url-publica">{{ url_jugadores }}</p>
       <p>Código: <strong class="codigo">{{ regalingo.codigo }}</strong></p>
       <p class="contadores">{{ n_jugadores }} jugadores · {{ n_regalos }} regalos</p>
+      <ul class="chips">
+        {% for j in jugadores %}<li>{{ j.nombre }}</li>{% endfor %}
+      </ul>
     </div>
   </div>
   {% elif regalingo.estado == "votacion" %}

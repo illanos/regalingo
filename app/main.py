@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.bd import crear_motor, crear_tablas
 from app.config import Ajustes, obtener_ajustes
-from app.rutas import admin, inicio, publico
+from app.rutas import admin, inicio, jugador, publico
 
 DIR_APP = Path(__file__).resolve().parent
 
@@ -29,9 +29,12 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
     app.state.ajustes = ajustes
     app.state.motor = motor
     app.mount("/static", StaticFiles(directory=DIR_APP / "static"), name="static")
+    ajustes.carpeta_fotos.mkdir(parents=True, exist_ok=True)
+    app.mount("/media", StaticFiles(directory=ajustes.carpeta_fotos), name="media")
     app.include_router(inicio.router)
     app.include_router(admin.router)
     app.include_router(publico.router)
+    app.include_router(jugador.router)
 
     @app.get("/salud")
     def salud():

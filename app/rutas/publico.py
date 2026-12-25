@@ -1,4 +1,4 @@
-"""Páginas públicas de un regalingo: la pantalla de juego, el QR y la página para unirse."""
+"""Páginas públicas de un regalingo: la pantalla de juego y el QR para unirse."""
 
 import io
 
@@ -7,7 +7,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, Response
 
 from app.modelos import Jugador, Regalo
-from app.partida import contar
+from app.partida import contar, jugadores
 from app.web import AjustesApp, RegalingoPublico, Sesion, plantillas, url_jugadores
 
 router = APIRouter()
@@ -21,6 +21,7 @@ def pantalla(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: R
         "pantalla.html",
         {
             "regalingo": regalingo,
+            "jugadores": jugadores(sesion, regalingo),
             "n_jugadores": contar(sesion, Jugador, regalingo),
             "n_regalos": contar(sesion, Regalo, regalingo),
             "url_jugadores": url_jugadores(ajustes, regalingo),
@@ -34,9 +35,3 @@ def qr(ajustes: AjustesApp, regalingo: RegalingoPublico):
     datos = io.BytesIO()
     imagen.save(datos, format="PNG")
     return Response(datos.getvalue(), media_type="image/png")
-
-
-@router.get("/r/{codigo}", response_class=HTMLResponse)
-def unirse(request: Request, regalingo: RegalingoPublico):
-    # La página para unirse (nombre, cookie, subir el regalo) llega en la Fase 3.
-    return plantillas.TemplateResponse(request, "unirse.html", {"regalingo": regalingo})

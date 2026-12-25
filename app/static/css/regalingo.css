@@ -72,3 +72,105 @@
   font-size: 2.25rem;
   font-weight: bold;
 }
+
+/* Listas de nombres en forma de etiquetas */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+}
+.chips li {
+  list-style: none;
+  padding: 0.2rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--pico-muted-border-color);
+}
+.pantalla .chips {
+  font-size: 1.5rem;
+}
+
+/* Jugadores en el panel */
+.lista-jugadores {
+  padding: 0;
+}
+.lista-jugadores li {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--pico-muted-border-color);
+  padding: 0.4rem 0;
+}
+.acciones {
+  margin: 0;
+}
+.acciones summary {
+  font-size: 0.85rem;
+  color: var(--pico-muted-color);
+}
+.acciones form {
+  margin: 0.5rem 0 0;
+}
+
+/* Galería de regalos */
+.regalos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+}
+.regalos li {
+  list-style: none;
+  position: relative;
+}
+.regalos img,
+.sin-foto {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--pico-border-radius);
+}
+.sin-foto {
+  display: grid;
+  place-items: center;
+  background: var(--pico-muted-border-color);
+  color: var(--pico-muted-color);
+  font-size: 1.1rem;
+  text-align: center;
+}
+.regalos .numero {
+  position: absolute;
+  top: 0.3rem;
+  left: 0.3rem;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  background: var(--pico-primary-background);
+  color: var(--pico-primary-inverse);
+  font-weight: bold;
+}
+.regalos form {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  margin: 0;
+}
+.regalos .borrar {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 1;
+  background: rgba(0, 0, 0, 0.55);
+  border: none;
+}
+
+/* Foto del regalo del jugador en el móvil */
+.foto-regalo,
+article > .sin-foto {
+  display: block;
+  width: min(14rem, 100%);
+  margin-bottom: 1rem;
+}

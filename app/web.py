@@ -3,12 +3,14 @@
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException, Request, UploadFile
 from fastapi.templating import Jinja2Templates
+from starlette.datastructures import UploadFile as ArchivoSubido
 from sqlmodel import Session, select
 
 from app.bd import obtener_sesion
 from app.config import Ajustes
+from app.fotos import ErrorFoto
 from app.modelos import Regalingo
 from app.partida import NOMBRES_ESTADO, buscar_por_codigo
 from app.red import detectar_ip_local, url_publica
@@ -60,3 +62,22 @@ def regalingo_por_codigo(codigo: str, sesion: Sesion) -> Regalingo:
 
 RegalingoAdmin = Annotated[Regalingo, Depends(regalingo_por_token)]
 RegalingoPublico = Annotated[Regalingo, Depends(regalingo_por_codigo)]
+
+
+def leer_fotos(archivos: list[UploadFile | str] | None, tamano_max_mb: int) -> list[bytes]:
+    """Lee las fotos de un formulario, sin cargar en memoria más de lo permitido.
+
+    Ignora los campos de archivo vacíos: si no se elige nada, el navegador manda
+    el campo igualmente y llega como texto vacío o como archivo sin nombre.
+    """
+    limite = tamano_max_mb * 1024 * 1024
+    fotos = []
+    for archivo in archivos or []:
+        if not isinstance(archivo, ArchivoSubido) or not archivo.filename:
+            continue
+        datos = archivo.file.read(limite + 1)
+        if len(datos) > limite:
+            raise ErrorFoto(f"La foto «{archivo.filename}» es demasiado grande (máximo {tamano_max_mb} MB).")
+        if datos:
+            fotos.append(datos)
+    return fotos
