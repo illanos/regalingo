@@ -78,7 +78,29 @@ Aparte de los regalos del juego, se compran **X premios** para repartir al final
 - El administrador indica **cuántos premios hay** al crear el regalingo (y puede cambiarlo en los ajustes hasta la fase de premios). Con **0** no hay tómbola.
 - **Se reparten todos**: los N primeros del podio reciben premios de mayor a menor, y cada trofeo especial da premios extra a quien lo gana.
 - **Funciona como una tómbola**: todos los premios van a una bolsa y cada jugador mete la mano tantas veces como premios le han tocado. La app calcula cuántos le tocan a cada uno; la pantalla de juego va llamando a cada jugador por turnos («Ana: saca 7 premios») y el administrador marca cuándo ha terminado.
-- El cálculo del reparto va en un módulo aparte, con tests, como la puntuación. Las reglas exactas están por decidir (ver dudas abiertas).
+- El cálculo del reparto va en un módulo aparte, con tests, como la puntuación.
+
+### Reglas del reparto
+
+Decididas:
+
+- **Todo el mundo recibe al menos un trofeo** y, por tanto, al menos un premio.
+- **Se reparte en proporción al número de premios**: hay premios para el podio y para los trofeos, pero el **podio pesa más**.
+- **El podio se reparte de mayor a menor.**
+- **Empates: a partes iguales** entre los empatados (se suman los premios de los puestos que ocupan).
+- **Si no hay premios para todos, solo hay premios para el podio.**
+
+Propuesta concreta, pendiente de confirmar (con X premios, J jugadores y T trofeos entregados):
+
+1. Si **X < J**, todos los premios van al podio.
+2. Si no, el **podio se lleva el 60 %** de los premios (porcentaje configurable) y los **trofeos el 40 %**:
+   - los premios de los trofeos se reparten a partes iguales entre todos los trofeos, con **al menos 1 por trofeo** (si el 40 % no llega, se completa con premios del podio);
+   - si hay premios para todos los jugadores pero no para todos los trofeos (J ≤ X < T), cada jugador recibe 1 por uno de sus trofeos y el resto va al podio;
+   - lo que sobre al repartir los trofeos vuelve al podio;
+   - el podio se reparte en proporción N, N−1, …, 1 (redondeando hacia abajo; lo que sobre, para los primeros puestos).
+3. Si al repartir un empate sobra algún premio, se sortea entre los empatados.
+
+Ejemplo: 10 jugadores, podio de 5, 12 trofeos y 50 premios. Trofeos: 40 % = 20 → 1 por trofeo (12) y sobran 8. Podio: 30 + 8 = 38 → 13, 11, 7, 5 y 2. Con 200 premios: trofeos 80 → 6 por trofeo (72) y sobran 8; podio 120 + 8 = 128 → 43, 35, 25, 17 y 8.
 
 ## Resumen final
 
@@ -94,15 +116,8 @@ Se puede volver a ver al final. Los jugadores en papel no tienen móvil: su resu
 
 ## Dudas abiertas
 
-Sobre el reparto de premios de la tómbola, con una propuesta para cada una:
-
-1. **¿Cuántos premios da cada trofeo?** Propuesta: 1 premio por trofeo; el resto, para el podio.
-2. **¿Cómo se reparte el podio de mayor a menor?** Propuesta: en proporción N, N−1, …, 1. Con 5 puestos y 44 premios: 15, 12, 9, 6 y 2 (redondeando hacia abajo; lo que sobre, para los primeros puestos).
-3. **¿Y si hay empate?** Propuesta: se suman los premios de los puestos que ocupan los empatados y se reparten a partes iguales (lo que sobre, al azar entre ellos).
-4. **¿Y si hay pocos premios?** Por ejemplo, menos premios que trofeos. Propuesta: primero el podio, de mayor a menor, y después los trofeos, hasta que se acaben.
-5. **¿Todo el mundo tiene que llevarse al menos un premio?** Con la propuesta 1, como todos tienen al menos un trofeo, todos se llevan al menos un premio siempre que haya suficientes.
-
-Los trofeos especiales (lista y títulos) también están por definir.
+- Confirmar la propuesta concreta del reparto de premios (sección anterior).
+- Lista y títulos de los trofeos especiales.
 
 ## Decisiones técnicas
 
@@ -136,7 +151,7 @@ Los trofeos especiales (lista y títulos) también están por definir.
   - como máximo un "Es el mío" por jugador
 - **Trofeo especial** (en el código se llama todavía `PremioEspecial`): `id`, `regalingo_id`, `tipo`, `jugador_id`, `orden`
 - **Reparto** (nuevo, para la tómbola): `id`, `regalingo_id`, `jugador_id`, `n_premios`, `recogido` (sí/no). Se calcula al empezar la tómbola, para que no cambie después
-- En **Regalingo** se añade `n_premios` (premios de la tómbola, 0 por defecto) y el paso de la ceremonia en el que se está (podio, trofeos, tómbola)
+- En **Regalingo** se añaden `n_premios` (premios de la tómbola, 0 por defecto), `porcentaje_podio` (60 por defecto) y el paso de la ceremonia en el que se está (podio, trofeos, tómbola)
 
 ## Tareas
 
