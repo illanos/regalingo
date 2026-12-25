@@ -61,15 +61,69 @@ El cálculo va en un módulo aparte, con los valores configurables, para poder a
 
 ## Trofeos especiales
 
-Los **trofeos** son títulos divertidos; los **premios** son los regalos físicos de la tómbola (ver la sección siguiente). Cada trofeo da derecho a premios extra.
+Los **trofeos** son títulos divertidos; los **premios** son los regalos físicos de la tómbola (ver la sección siguiente). Cada trofeo da derecho a premios.
 
-- Son para **los que votaron**, no para los dueños de los regalos.
-- No son aleatorios: salen de los votos.
-- Todos optan a ellos, pero se reparten de forma que **cada jugador se lleve al menos uno**, también como trofeo de consolación.
-- Los títulos son divertidos y **no evidentes**: no deben delatar que es un trofeo de consolación.
-- Ejemplos de criterios: quien acertó el regalo que nadie más acertó, quien más coincidió con lo que pensaba la mayoría, el que más gente pensaba que había traído un regalo que no era suyo, quien menos aciertos tuvo, etc.
+- **Los puede ganar cualquiera**, también los del podio, y también por su propio regalo.
+- Los jugadores en papel optan igual que los demás: sus votos los introduce el administrador.
+- No son aleatorios: salen de los votos y de la partida.
+- **Todo el mundo se lleva al menos uno**, y **como mucho 3**: si quien gana un trofeo ya tiene 3, pasa al siguiente candidato. Así los trofeos (y sus premios) se reparten mejor.
+- Los títulos son divertidos y **no evidentes**: no deben delatar que un trofeo es de consolación.
+- Se programan como un **catálogo**: cada trofeo tiene un criterio que puntúa a los jugadores, para poder añadir y quitar trofeos fácilmente.
 
-La lista de trofeos se define más adelante. Se programan como un catálogo, cada uno con su criterio, para poder añadir y quitar trofeos fácilmente.
+### Catálogo
+
+**Aciertos**
+- 🦅 **Ojo de halcón**: fue el único en acertar un regalo (puede haber varios).
+- 🍀 **Trébol de cuatro hojas**: acertó el regalo más difícil.
+- 🎯 **Francotirador**: más aciertos.
+- 💯 **Pleno**: acertó todos los regalos.
+- 🎰 **En racha**: más aciertos seguidos (por número de regalo).
+- 🌅 **Empezó con buen pie**: acertó el regalo n.º 1.
+- 🎬 **Final feliz**: acertó el último regalo.
+- 📦 **Visión de rayos X**: acertó un regalo sin foto.
+
+**Forma de votar**
+- 🧠 **Mente colmena**: más veces votó lo mismo que la mayoría.
+- 🦄 **Espíritu libre**: más votos que no coincidían con los de nadie.
+- 🔀 **Lío de gemelos**: confundió a dos personas entre sí (puso a A en el regalo de B y a B en el de A).
+- 🪞 **Narciso**: marcó como suyo un regalo que no era el suyo.
+- 🔄 **Veleta**: más veces cambió sus votos (hay que empezar a contar los cambios).
+
+**Parejas** (se lo llevan los dos)
+- 💞 **Almas gemelas**: cada uno acertó el regalo del otro.
+- 👯 **Pensamos igual**: los dos con los votos más parecidos.
+- 🙃 **Polos opuestos**: los dos con los votos más distintos.
+
+**Su propio regalo**
+- 🎩 **Maestro del disfraz**: nadie adivinó que el regalo era suyo.
+- 🤝 **Cómplice perfecto**: su regalo lo acertó una sola persona.
+- 📖 **Libro abierto**: su regalo lo acertaron todos.
+- 🕶️ **Pista falsa**: a su regalo le atribuyeron más nombres distintos.
+- 🥸 **Doble de…**: la mayoría pensó que su regalo era de otra persona concreta («Doble de Bea»).
+
+**Lo que pensaron los demás**
+- 🎭 **Sospechoso habitual**: más gente le atribuyó regalos que no eran suyos.
+- 🧲 **Imán de miradas**: más votos recibidos en total.
+- 👻 **Agente secreto**: casi nadie pensó en él.
+
+**La partida**
+- ⚡ **Rayo veloz**: el primero en terminar de votar (solo jugadores con móvil: los votos en papel se guardan cuando los introduce el administrador).
+- 🐢 **Sin prisa pero sin pausa**: el último en terminar de votar (ídem).
+- 🐣 **Madrugador**: el primero en unirse.
+- 🦉 **Llegada triunfal**: el último en unirse.
+- 📸 **Reportero**: subió él mismo la foto de su regalo.
+
+**Comodines** (solo para quien siga sin trofeo; se le da el que mejor le encaje)
+- 🌈 **Imaginación desbordante**: más votos originales.
+- 🎲 **Intuición salvaje**: más votos en contra de la mayoría.
+- 💪 **Corazón valiente**: menos aciertos (último recurso: siempre hay alguien a quien dárselo).
+
+### Reparto de trofeos
+
+1. Se recorren los trofeos del catálogo en orden. Cada uno puntúa a los jugadores según su criterio y se lo lleva el mejor; si hay empate, todos los empatados.
+2. Si quien lo gana ya tiene 3 trofeos, pasa al siguiente mejor. Si nadie cumple el criterio (por ejemplo, nadie acertó el regalo n.º 1), el trofeo no se entrega.
+3. Al final, quien no tenga ningún trofeo recibe el comodín en el que mejor queda.
+4. En la ceremonia se entregan uno a uno: primero los comodines y al final los más difíciles.
 
 ## Premios de la tómbola
 
@@ -116,7 +170,7 @@ Se puede volver a ver al final. Los jugadores en papel no tienen móvil: su resu
 
 ## Dudas abiertas
 
-- Lista y títulos de los trofeos especiales.
+- Revisar el catálogo de trofeos (títulos y criterios) cuando se pruebe con datos reales.
 
 ## Decisiones técnicas
 
@@ -207,7 +261,8 @@ Se puede volver a ver al final. Los jugadores en papel no tienen móvil: su resu
 - [x] 6.1 Módulo de puntuación separado y configurable, con tests de los casos (nadie acierta, uno acierta, varios aciertan, todos aciertan)
 - [x] 6.2 Clasificación con empates
 - [x] 6.3 Pantalla de podio con los N mejores, revelados de uno en uno (del puesto N al 1)
-- [ ] 6.4 Catálogo de trofeos especiales, cada uno con su criterio, y reparto para que cada jugador tenga al menos uno
+- [ ] 6.4 Catálogo de trofeos especiales, cada uno con su criterio, y reparto: al menos 1 y como mucho 3 por jugador, con comodines
+- [ ] 6.4b Contar los cambios de voto de cada jugador (para el trofeo Veleta)
 - [ ] 6.5 Pantalla de entrega de trofeos especiales, uno a uno
 - [x] 6.6 Los jugadores ven en el móvil su puntuación y su posición
 - [ ] 6.7 Número de premios de la tómbola: al crear el regalingo y en los ajustes (0 = sin tómbola)
