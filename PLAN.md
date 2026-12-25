@@ -80,7 +80,11 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 | Identidad | Sin cuentas: al unirse, cada jugador con móvil recibe un token en una cookie | Rápido para una fiesta |
 | Administrador | Enlace de administración secreto, generado al crear el regalingo | Solo quien lo creó puede gestionar la partida |
 | Pantallas | **Panel del administrador** (controles) separado de una **pantalla de juego** sin controles, para la tele o un proyector; páginas de jugador pensadas para móvil | Lo que se proyecta no debe enseñar los controles del administrador |
-| Dependencias | `venv` + `requirements.txt` (Python 3.14) | Simple |
+| Dependencias | **uv** + `pyproject.toml` + `uv.lock` (Python 3.14) | Se instala sin `sudo`, descarga la versión de Python correcta y fija las versiones exactas: funciona igual en cualquier ordenador |
+| Configuración | Variables de entorno `REGALINGO_*` o fichero `.env` | La misma app sirve en el portátil, en otro ordenador o en Docker sin tocar el código |
+| Recursos web | Pico.css servido desde el portátil, sin CDN | La partida funciona aunque la Wi-Fi no tenga internet |
+
+**Preparado para Docker:** no se usa Docker por ahora, pero la app está pensada para poder meterla en un contenedor sin cambios: toda la configuración va por variables de entorno, todos los datos están en una sola carpeta (`data/`), escucha en `0.0.0.0` y tiene un endpoint `/salud`. En Docker o en un servidor web hay que fijar `REGALINGO_URL_PUBLICA`, porque la detección automática de la IP no sirve ahí.
 
 **Red:** los jugadores tienen que estar en la **misma Wi-Fi** que el portátil. El QR apunta a `http://<IP-local-del-portátil>:8000/...`. El firewall del portátil tiene que permitir conexiones a ese puerto.
 
@@ -98,11 +102,11 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 ## Tareas
 
 ### Fase 0: Base del proyecto
-- [ ] 0.1 Estructura de carpetas (`app/`, `app/templates/`, `app/static/`, `data/`, `tests/`)
-- [ ] 0.2 `requirements.txt` y `.gitignore` (venv, `data/`, `__pycache__`)
-- [ ] 0.3 App FastAPI mínima con una página de inicio
-- [ ] 0.4 Configuración: puerto, carpeta de datos, IP local (detectada automáticamente o puesta a mano)
-- [ ] 0.5 Script o comando para arrancar el servidor escuchando en `0.0.0.0`
+- [x] 0.1 Estructura de carpetas (`app/`, `app/templates/`, `app/static/`, `data/`, `tests/`)
+- [x] 0.2 Proyecto con `uv` (`pyproject.toml`, `uv.lock`), `.gitignore` y `.env.example`
+- [x] 0.3 App FastAPI mínima con una página de inicio y el endpoint `/salud`
+- [x] 0.4 Configuración: puerto, carpeta de datos, URL pública (IP local detectada automáticamente o puesta a mano)
+- [x] 0.5 Script `./arrancar.sh` que arranca el servidor en `0.0.0.0` y muestra la dirección para los móviles
 
 ### Fase 1: Base de datos
 - [ ] 1.1 Modelos SQLModel (Regalingo, Jugador, Regalo, Voto, Premio especial) con sus restricciones
@@ -158,3 +162,4 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 - [ ] 7.2 Tests de extremo a extremo de una partida completa, con jugadores de móvil y de papel
 - [ ] 7.3 Instrucciones en el README: instalación, arranque, firewall, misma Wi-Fi
 - [ ] 7.4 (Opcional) Exportar los resultados y hacer copia de seguridad de la BD
+- [ ] 7.5 (Opcional) `Dockerfile` y `compose.yaml`, con la carpeta `data/` como volumen y `REGALINGO_URL_PUBLICA` configurada
