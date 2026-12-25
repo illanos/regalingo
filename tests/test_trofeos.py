@@ -112,6 +112,9 @@ def test_aciertos_del_primero_el_ultimo_y_sin_foto():
     assert ganadores(d, "buen_pie") == {"Bea"}
     assert ganadores(d, "final_feliz") == {"Ana", "Bea"}
     assert ganadores(d, "rayos_x") == {"Ana"}  # Carlos falla el 2, el único sin foto
+    assert TIPOS["rayos_x"].criterio(partida(todos_aciertan(3), sin_foto=[2, 3]))[1][1] == (
+        "Acertó sin ver la foto los regalos 2 y 3"
+    )
 
 
 def test_mente_colmena_y_espiritu_libre():

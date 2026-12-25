@@ -194,7 +194,8 @@ def _rayos_x(d: Datos) -> Puntuacion:
     for j in d.jugadores:
         sin_foto = [g.numero for g in d.aciertos(j) if not g.con_foto]
         if sin_foto:
-            resultado[j] = (len(sin_foto), f"Acertó sin ver la foto el regalo {_lista(sin_foto)}")
+            que = "el regalo" if len(sin_foto) == 1 else "los regalos"
+            resultado[j] = (len(sin_foto), f"Acertó sin ver la foto {que} {_lista(sin_foto)}")
     return resultado
 
 

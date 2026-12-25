@@ -571,3 +571,12 @@ article .foto-revelacion {
   animation: trofeo-entra 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   box-shadow: 0 0 0 3px #f4b400;
 }
+
+/* En el panel, al terminar el podio, los trofeos pasan arriba */
+.premios {
+  display: flex;
+  flex-direction: column;
+}
+.trofeos-primero .bloque-trofeos {
+  order: -1;
+}

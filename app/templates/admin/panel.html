@@ -186,6 +186,7 @@
   {% endif %}
 
   {% if podio %}
+  <div class="premios{% if podio.completo and regalingo.estado == 'premios' %} trofeos-primero{% endif %}">
   <article>
     <header><strong>Podio</strong> · {{ podio.visibles|length }} de {{ podio.puestos|length }} puestos mostrados</header>
     {% if regalingo.estado == "premios" and podio.siguiente %}
@@ -194,14 +195,14 @@
     </form>
     {% endif %}
     {% include "parciales/podio.html" %}
-    <details {% if podio.completo %}open{% endif %}>
+    <details {% if podio.completo and trofeos.completa %}open{% endif %}>
       <summary>Clasificación completa</summary>
       {% include "parciales/clasificacion.html" %}
     </details>
   </article>
 
   {% if trofeos.entregas %}
-  <article>
+  <article class="bloque-trofeos">
     <header><strong>Trofeos</strong> · {{ trofeos.reveladas }} de {{ trofeos.entregas|length }} entregados</header>
     {% if regalingo.estado == "premios" and trofeos.siguiente %}
       {% if podio.completo %}
@@ -223,6 +224,7 @@
     </ol>
   </article>
   {% endif %}
+  </div>
   {% endif %}
 
   {% if paso.destino %}
