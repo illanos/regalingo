@@ -1,0 +1,11 @@
+# Entorno de Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Datos de las partidas: base de datos y fotos
+data/
+
+# Configuración local
+.env
