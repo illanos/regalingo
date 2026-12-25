@@ -46,6 +46,7 @@ class Regalingo(SQLModel, table=True):
         default=None, foreign_key="regalo.id", ondelete="SET NULL"
     )
     top_n: int = Field(default=5, ge=1)  # cuántos salen en el podio
+    puestos_revelados: int = 0  # cuántos puestos del podio se han mostrado ya (del último al 1.º)
     puntos_acierto: int = Field(default=2, ge=0)  # para cada jugador que acierta un regalo
     puntos_dueno_max: int = Field(default=5, ge=0)  # para el dueño si solo lo acierta uno
     creado_en: datetime = Field(default_factory=ahora)
