@@ -287,3 +287,146 @@ div.foto-votar {
   width: 8rem;
   white-space: nowrap;
 }
+
+/* Revelación */
+.revelacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+.foto-revelacion {
+  width: min(22rem, 100%);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--pico-border-radius);
+}
+div.foto-revelacion {
+  font-size: 5rem;
+  font-weight: bold;
+}
+.numero-revelacion {
+  margin-bottom: 0.25rem;
+  color: var(--pico-muted-color);
+}
+.dueno {
+  font-size: 1.75rem;
+}
+.otros-votos ul {
+  padding-left: 1rem;
+}
+.lista-revelacion {
+  padding: 0;
+}
+.lista-revelacion li {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--pico-muted-border-color);
+  padding: 0.25rem 0;
+}
+.lista-revelacion form,
+.lista-revelacion button {
+  margin: 0;
+  padding: 0.2rem 0.75rem;
+}
+.resultado {
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+.resultado.acierto {
+  color: var(--pico-ins-color);
+}
+.resultado.fallo {
+  color: var(--pico-muted-color);
+}
+.pantalla .foto-revelacion {
+  width: min(34rem, 45vw);
+}
+.pantalla .numero-revelacion {
+  font-size: 2rem;
+}
+.pantalla .dueno {
+  font-size: 4rem;
+}
+.pantalla .revelacion {
+  font-size: 1.5rem;
+}
+.pantalla .progreso-revelacion {
+  color: var(--pico-muted-color);
+}
+
+/* Podio */
+.podio {
+  padding: 0;
+}
+.podio li {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 0.6rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-card-sectioning-background-color);
+}
+.podio .medalla {
+  font-size: 1.5rem;
+  min-width: 2.5rem;
+}
+.podio .nombre {
+  font-weight: bold;
+  font-size: 1.25rem;
+  flex: 1;
+}
+.podio .puntos {
+  font-weight: bold;
+}
+.podio small {
+  width: 100%;
+  padding-left: 3.5rem;
+  color: var(--pico-muted-color);
+}
+.podio .puesto-1 {
+  background: #fff4c2;
+}
+.podio .puesto-1 .nombre {
+  font-size: 1.6rem;
+}
+.pantalla .podio li {
+  font-size: 1.75rem;
+}
+.pantalla .podio .nombre {
+  font-size: 2rem;
+}
+.pantalla .podio .puesto-1 .nombre {
+  font-size: 2.75rem;
+}
+.pantalla .podio .medalla {
+  font-size: 2.5rem;
+  min-width: 4rem;
+}
+.pantalla .podio small {
+  padding-left: 5rem;
+}
+
+/* En el panel, la foto de la revelación más pequeña que en la pantalla de juego */
+article .foto-revelacion {
+  width: min(16rem, 100%);
+}
+
+/* Clasificación en el móvil: sin la columna «Por su regalo», que no cabe */
+@media (max-width: 576px) {
+  .clasificacion th:nth-child(5),
+  .clasificacion td:nth-child(5) {
+    display: none;
+  }
+  .clasificacion th,
+  .clasificacion td {
+    padding: 0.4rem;
+  }
+}

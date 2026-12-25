@@ -1,0 +1,15 @@
+{# Podio: los puestos ya mostrados, del 1.º al último. Necesita `podio` y `nombres`. #}
+{% set medallas = {1: "🥇", 2: "🥈", 3: "🥉"} %}
+{% set filas = podio.filas_visibles() %}
+{% if filas %}
+<ol class="podio">
+  {% for f in filas %}
+  <li class="puesto-{{ f.puesto }}">
+    <span class="medalla">{{ medallas.get(f.puesto, f.puesto ~ ".º") }}</span>
+    <span class="nombre">{{ nombres[f.jugador_id] }}</span>
+    <span class="puntos">{{ f.puntos }} puntos</span>
+    <small>{{ f.aciertos }} aciertos{% if f.puntos_dueno %} · {{ f.puntos_dueno }} por su regalo{% endif %}</small>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}

@@ -20,6 +20,7 @@ from app.inscripcion import (
 )
 from app.modelos import Estado, Jugador, Regalingo, Regalo
 from app.partida import ErrorPartida, contar, jugadores
+from app.revelacion import contexto_resultados
 from app.votacion import (
     ES_MIO,
     puede_decir_es_mio,
@@ -56,6 +57,13 @@ def _contexto_votacion(sesion, regalingo: Regalingo, jugador: Jugador) -> dict:
     }
 
 
+def _mi_voto(sesion, jugador: Jugador, regalo: Regalo | None):
+    """Lo que votó el jugador para el regalo que se está revelando."""
+    if regalo is None:
+        return None
+    return votos_de(sesion, jugador).get(regalo.id)
+
+
 def _pagina(request: Request, sesion, regalingo: Regalingo, error: str | None = None, nombre: str = ""):
     jugador = jugador_actual(request, sesion, regalingo)
     contexto = {
@@ -75,6 +83,12 @@ def _pagina(request: Request, sesion, regalingo: Regalingo, error: str | None = 
         contexto["jugadores"] = jugadores(sesion, regalingo)
         if regalingo.estado == Estado.VOTACION:
             contexto.update(_contexto_votacion(sesion, regalingo, jugador))
+        elif regalingo.estado != Estado.INSCRIPCION:
+            contexto.update(contexto_resultados(sesion, regalingo))
+            contexto["mi_voto"] = _mi_voto(sesion, jugador, contexto.get("revelando"))
+            podio = contexto.get("podio")
+            if podio is not None:
+                contexto["mi_fila"] = next(f for f in podio.filas if f.jugador_id == jugador.id)
     return plantillas.TemplateResponse(
         request, plantilla, contexto, status_code=400 if error else 200
     )

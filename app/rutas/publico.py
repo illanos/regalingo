@@ -8,6 +8,7 @@ from fastapi.responses import HTMLResponse, Response
 
 from app.modelos import Estado, Jugador, Regalo
 from app.partida import contar, jugadores, regalos, votos_que_faltan
+from app.revelacion import contexto_resultados
 from app.web import AjustesApp, RegalingoPublico, Sesion, plantillas, url_jugadores
 
 router = APIRouter()
@@ -20,6 +21,7 @@ def pantalla(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: R
         request,
         "pantalla.html",
         {
+            **contexto_resultados(sesion, regalingo),
             "regalingo": regalingo,
             "jugadores": jugadores(sesion, regalingo),
             "regalos": regalos(sesion, regalingo),
