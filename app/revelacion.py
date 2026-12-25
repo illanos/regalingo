@@ -16,6 +16,7 @@ from sqlmodel import Session, select
 from app.modelos import Estado, Jugador, Regalingo, Regalo, Voto
 from app.partida import ErrorPartida, jugadores, regalos
 from app.puntuacion import Fila, PuntosRegalo, clasificar, puntuar_regalo
+from app.trofeos import ceremonia
 
 
 def _exigir_revelacion(regalingo: Regalingo) -> None:
@@ -203,4 +204,5 @@ def contexto_resultados(sesion: Session, regalingo: Regalingo) -> dict:
             contexto["puntos_regalo"] = puntos_por_regalo(sesion, regalingo).get(revelando.id)
     elif regalingo.estado in (Estado.PREMIOS, Estado.FINALIZADO):
         contexto["podio"] = podio(sesion, regalingo)
+        contexto["trofeos"] = ceremonia(sesion, regalingo)
     return contexto

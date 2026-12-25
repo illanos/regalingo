@@ -430,3 +430,144 @@ article .foto-revelacion {
     padding: 0.4rem;
   }
 }
+
+/* Trofeos especiales */
+.trofeo {
+  text-align: center;
+  margin: 1rem auto 1.5rem;
+  padding: 1.5rem 1rem;
+  max-width: 40rem;
+  border-radius: 1.5rem;
+  background: radial-gradient(circle at 50% 20%, #fff7d6, #ffe9a8 60%, #f9d77e);
+  color: #3d2c00;
+  box-shadow: 0 0.5rem 2rem rgba(180, 130, 0, 0.25);
+  animation: trofeo-entra 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.trofeo .emoji {
+  font-size: 6rem;
+  line-height: 1.1;
+  animation: trofeo-brilla 2.5s ease-in-out 0.7s infinite;
+}
+.trofeo h2 {
+  margin: 0.5rem 0 0.25rem;
+  color: inherit;
+  font-size: 2.5rem;
+}
+.trofeo .descripcion {
+  font-style: italic;
+  margin-bottom: 1rem;
+}
+.trofeo .ganadores {
+  padding: 0;
+  margin: 0;
+}
+.trofeo .ganadores li {
+  list-style: none;
+  margin-bottom: 0.75rem;
+}
+.trofeo .ganadores .nombre {
+  display: block;
+  font-size: 2.75rem;
+  font-weight: bold;
+}
+.trofeo .ganadores small {
+  font-size: 1.25rem;
+}
+@keyframes trofeo-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes trofeo-brilla {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08) rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trofeo,
+  .trofeo .emoji,
+  .mis-trofeos .nuevo {
+    animation: none;
+  }
+}
+
+.trofeos-anteriores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0;
+}
+.trofeos-anteriores li {
+  list-style: none;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: var(--pico-card-sectioning-background-color);
+  font-size: 1.1rem;
+}
+
+/* Vitrina de todos los trofeos al final */
+.vitrina {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  margin: 1.5rem 0;
+}
+.vitrina li {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.75rem;
+  border-radius: var(--pico-border-radius);
+  background: #fff7d6;
+  color: #3d2c00;
+}
+.vitrina .emoji {
+  font-size: 2.5rem;
+}
+
+/* Lista de trofeos en el panel y en el móvil */
+.lista-trofeos,
+.mis-trofeos ul {
+  padding: 0;
+}
+.lista-trofeos li,
+.mis-trofeos li {
+  list-style: none;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.4rem 0;
+}
+.lista-trofeos .emoji,
+.mis-trofeos .emoji {
+  font-size: 2rem;
+}
+.lista-trofeos .pendiente {
+  opacity: 0.5;
+}
+.mis-trofeos li {
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: var(--pico-border-radius);
+  background: #fff7d6;
+  color: #3d2c00;
+}
+.mis-trofeos li small {
+  color: #6b5200;
+}
+.mis-trofeos .nuevo {
+  animation: trofeo-entra 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  box-shadow: 0 0 0 3px #f4b400;
+}

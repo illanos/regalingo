@@ -198,10 +198,31 @@
       <summary>Clasificación completa</summary>
       {% include "parciales/clasificacion.html" %}
     </details>
-    {% if regalingo.estado == "premios" %}
-    <p><small>Los premios especiales llegarán en una próxima versión.</small></p>
-    {% endif %}
   </article>
+
+  {% if trofeos.entregas %}
+  <article>
+    <header><strong>Trofeos</strong> · {{ trofeos.reveladas }} de {{ trofeos.entregas|length }} entregados</header>
+    {% if regalingo.estado == "premios" and trofeos.siguiente %}
+      {% if podio.completo %}
+      <form method="post" action="/admin/{{ regalingo.admin_token }}/trofeos/siguiente">
+        <button type="submit">Entregar {{ trofeos.siguiente.tipo.emoji }} {{ trofeos.siguiente.tipo.titulo }}</button>
+      </form>
+      {% else %}
+      <p><small>Cuando termines el podio, entrega aquí los trofeos uno a uno.</small></p>
+      {% endif %}
+    {% endif %}
+    <ol class="lista-trofeos">
+      {% for e in trofeos.entregas %}
+      <li class="{{ 'entregado' if loop.index <= trofeos.reveladas else 'pendiente' }}">
+        <span class="emoji">{{ e.tipo.emoji }}</span>
+        <span><strong>{{ e.tipo.titulo }}</strong> → {{ e.ganadores|map(attribute="nombre")|join(", ") }}
+          <br><small>{{ e.ganadores|map(attribute="detalle")|unique|join(" · ") }}</small></span>
+      </li>
+      {% endfor %}
+    </ol>
+  </article>
+  {% endif %}
   {% endif %}
 
   {% if paso.destino %}

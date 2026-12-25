@@ -40,6 +40,7 @@ from app.votacion import (
     rellenar_votos,
     votos_de,
 )
+from app.trofeos import entregar_siguiente_trofeo
 from app.web import AjustesApp, RegalingoAdmin, Sesion, leer_fotos, plantillas, url_jugadores
 
 router = APIRouter(prefix="/admin/{admin_token}")
@@ -297,6 +298,15 @@ def revelar_regalo(
 ):
     try:
         revelar(sesion, regalingo, regalo_id, dueno_id)
+    except ErrorPartida as e:
+        return _panel(request, sesion, ajustes, regalingo, error=str(e))
+    return _volver(regalingo)
+
+
+@router.post("/trofeos/siguiente")
+def siguiente_trofeo(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: RegalingoAdmin):
+    try:
+        entregar_siguiente_trofeo(sesion, regalingo)
     except ErrorPartida as e:
         return _panel(request, sesion, ajustes, regalingo, error=str(e))
     return _volver(regalingo)

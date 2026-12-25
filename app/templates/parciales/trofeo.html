@@ -1,0 +1,11 @@
+{# Un trofeo entregado, en grande. Necesita `entrega` (app.trofeos.Entrega). #}
+<div class="trofeo" id="trofeo-{{ entrega.orden }}">
+  <div class="emoji">{{ entrega.tipo.emoji }}</div>
+  <h2>{{ entrega.tipo.titulo }}</h2>
+  <p class="descripcion">{{ entrega.tipo.descripcion }}</p>
+  <ul class="ganadores">
+    {% for g in entrega.ganadores %}
+    <li><span class="nombre">{{ g.nombre }}</span><small>{{ g.detalle }}</small></li>
+    {% endfor %}
+  </ul>
+</div>
