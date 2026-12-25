@@ -33,25 +33,24 @@ def test_partida_completa(app, cliente, nuevo, sesion):
         duenos = dict(zip([g.id for g in resto], ["Bea", "Carlos", "Dani"], strict=True))
         duenos[de_ana.id] = "Ana"
 
-        # --- Votación: cada uno acierta todo menos lo suyo, salvo Dani, que falla el de Ana.
+        # --- Votación: todos aciertan todo, salvo Dani, que intercambia los regalos de Ana y Carlos.
         for nombre, m in moviles.items():
             for g in regalos:
                 if g.id == de_ana.id and nombre == "Ana":
                     continue
                 dueno = duenos[g.id]
-                if nombre == "Dani" and g.id == de_ana.id:
-                    dueno = "Bea"  # Dani falla el regalo de Ana
+                if nombre == "Dani" and dueno in ("Ana", "Carlos"):
+                    dueno = "Carlos" if dueno == "Ana" else "Ana"
                 eleccion = "mio" if dueno == nombre else str(jugadores[dueno].id)
                 m.post(f"/r/{r.codigo}/regalo/{g.numero}", data={"eleccion": eleccion})
-        # Dani ha puesto a Bea en el regalo de Ana, así que el de Bea le ha quedado sin votar: lo rellena el admin.
+        # Carlos juega en papel: el administrador copia sus votos (todos aciertos).
         papel = {
             f"regalo_{g.id}": ("mio" if duenos[g.id] == "Carlos" else str(jugadores[duenos[g.id]].id))
             for g in regalos
         }
         assert cliente.post(f"{admin}/votos/{jugadores['Carlos'].id}", data=papel, follow_redirects=False).status_code == 303
-        pagina = cliente.get(admin).text
-        assert "no han terminado de votar" in pagina  # a Dani le falta uno
-        cliente.post(f"{admin}/avanzar", data={"forzar": "true"})
+        assert "no han terminado de votar" not in cliente.get(admin).text
+        cliente.post(f"{admin}/avanzar")
         sesion.refresh(r)
         assert r.estado == Estado.REVELACION
 
@@ -64,23 +63,24 @@ def test_partida_completa(app, cliente, nuevo, sesion):
             assert f"Dueño: <strong>{duenos[g.id]}</strong>" in panel
             cliente.post(f"{admin}/revelacion/revelar", data={"regalo_id": g.id, "dueno_id": jugadores[duenos[g.id]].id})
             assert f"Es de <strong>{duenos[g.id]}</strong>" in moviles["Ana"].get(f"/pantalla/{r.codigo}").text
-        assert "Es tu regalo" in moviles["Dani"].get(f"/r/{r.codigo}").text
+            if duenos[g.id] in moviles:
+                assert "Es tu regalo" in moviles[duenos[g.id]].get(f"/r/{r.codigo}").text
         cliente.post(f"{admin}/avanzar")
         sesion.refresh(r)
         assert r.estado == Estado.PREMIOS
 
         # --- Puntos (2 por acierto; dueño 5, −1 por cada acierto más, 0 si aciertan todos):
-        #   regalo de Ana: aciertan Bea y Carlos → Ana 4.  Regalo de Bea: aciertan Ana y Carlos → Bea 4.
-        #   regalos de Carlos y Dani: los aciertan todos → 0 para sus dueños.
-        #   Ana 3 aciertos + 4 = 10 · Bea 3 + 4 = 10 · Carlos 3 + 0 = 6 · Dani 1 + 0 = 2.
+        #   regalo de Ana: aciertan Bea y Carlos → Ana 4.  Regalo de Carlos: aciertan Ana y Bea → Carlos 4.
+        #   regalos de Bea y Dani: los aciertan todos → 0 para sus dueñas.
+        #   Ana 3 aciertos + 4 = 10 · Carlos 3 + 4 = 10 · Bea 3 + 0 = 6 · Dani 1 + 0 = 2.
         assert "Mira la pantalla" in moviles["Ana"].get(f"/r/{r.codigo}").text
         while "º puesto</button>" in cliente.get(admin).text:
             cliente.post(f"{admin}/podio/siguiente")
         pantalla = moviles["Bea"].get(f"/pantalla/{r.codigo}").text
         podio = pantalla[pantalla.index('class="podio"') : pantalla.index("</ol>")]
-        assert podio.count("🥇") == 2  # Ana y Bea empatan en el primer puesto
+        assert podio.count("🥇") == 2  # Ana y Carlos empatan en el primer puesto
         assert "1.º puesto · 10 puntos" in moviles["Ana"].get(f"/r/{r.codigo}").text
-        assert "1.º puesto · 10 puntos" in moviles["Bea"].get(f"/r/{r.codigo}").text
+        assert "3.º puesto · 6 puntos" in moviles["Bea"].get(f"/r/{r.codigo}").text
         assert "4.º puesto · 2 puntos" in moviles["Dani"].get(f"/r/{r.codigo}").text
 
         cliente.post(f"{admin}/avanzar")
