@@ -145,22 +145,22 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 - [x] 4.10 Cerrar la votación; si faltan votos, pedir confirmación
 
 ### Fase 5: Revelación
-- [ ] 5.1 Pantalla de revelación regalo a regalo, avanzando desde el panel
-- [ ] 5.2 El dueño se sabe si el regalo lo añadió un jugador o si un solo jugador pulsó "Es el mío"; en ese caso se muestra su nombre. Si no, o si hay conflicto, el administrador pregunta y elige el nombre entre los jugadores que aún no tienen regalo
-- [ ] 5.3 Al revelar cada regalo, mostrar quién lo acertó y a quién se lo atribuyó cada uno
-- [ ] 5.4 Los móviles siguen la revelación y cada jugador ve si ha acertado
+- [x] 5.1 Pantalla de revelación regalo a regalo, avanzando desde el panel
+- [x] 5.2 El dueño se sabe si el regalo lo añadió un jugador o si un solo jugador pulsó "Es el mío"; en ese caso se muestra su nombre. Si no, o si hay conflicto, el administrador pregunta y elige el nombre entre los jugadores que aún no tienen regalo
+- [x] 5.3 Al revelar cada regalo, mostrar quién lo acertó y a quién se lo atribuyó cada uno
+- [x] 5.4 Los móviles siguen la revelación y cada jugador ve si ha acertado
 
 ### Fase 6: Puntuación y premios
-- [ ] 6.1 Módulo de puntuación separado y configurable, con tests de los casos (nadie acierta, uno acierta, varios aciertan, todos aciertan)
-- [ ] 6.2 Clasificación con empates
-- [ ] 6.3 Pantalla de podio con los N mejores, revelados de uno en uno (del puesto N al 1)
+- [x] 6.1 Módulo de puntuación separado y configurable, con tests de los casos (nadie acierta, uno acierta, varios aciertan, todos aciertan)
+- [x] 6.2 Clasificación con empates
+- [x] 6.3 Pantalla de podio con los N mejores, revelados de uno en uno (del puesto N al 1)
 - [ ] 6.4 Catálogo de premios especiales, cada uno con su criterio, y reparto para que cada jugador tenga al menos uno
 - [ ] 6.5 Pantalla de entrega de premios especiales, uno a uno
-- [ ] 6.6 Los jugadores ven en el móvil su puntuación, su posición y sus premios
+- [x] 6.6 Los jugadores ven en el móvil su puntuación y su posición (los premios especiales, con la 6.4)
 
 ### Fase 7: Pulido y puesta en marcha
 - [ ] 7.1 Revisar el diseño en móvil (jugadores) y en portátil o tele (administrador y pantalla de juego)
-- [ ] 7.2 Tests de extremo a extremo de una partida completa, con jugadores de móvil y de papel
+- [x] 7.2 Tests de extremo a extremo de una partida completa, con jugadores de móvil y de papel
 - [ ] 7.3 Instrucciones en el README: instalación, arranque, firewall, misma Wi-Fi
 - [ ] 7.4 (Opcional) Exportar los resultados y hacer copia de seguridad de la BD
 - [ ] 7.5 (Opcional) `Dockerfile` y `compose.yaml`, con la carpeta `data/` como volumen y `REGALINGO_URL_PUBLICA` configurada
