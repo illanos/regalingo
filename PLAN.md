@@ -18,6 +18,8 @@ El administrador decide cuándo se pasa de una fase a la siguiente. Dentro de ca
    - **el administrador** sube fotos de regalos; de estos no se sabe todavía de quién son;
    - **un jugador** sube la foto de su propio regalo de forma anónima; el regalo queda **identificado**, pero nadie lo ve hasta la revelación.
 
+   La foto es opcional: se puede añadir un regalo sin foto. Para que todo sea lo más anónimo posible, **todos los regalos se identifican solo por su número**, tengan foto o no.
+
    Los regalos solo se pueden añadir en esta fase. Para pasar a la siguiente tiene que haber **tantos regalos como jugadores** (sin contar al administrador).
 2. **Votación.** Al empezar, los regalos se **ordenan al azar** y se les asigna su número definitivo, el que apuntan los jugadores en papel. Cada jugador vota de quién cree que es cada regalo, **también el suyo**, para no dar pistas.
    - Cada nombre se usa **una sola vez**. Cambiar de opinión es sencillo: si eliges un nombre que ya habías puesto en otro regalo, se mueve a este y el otro regalo queda sin voto, marcado como pendiente.
@@ -72,7 +74,7 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 
 - **Regalingo:** `id`, `nombre`, `codigo` (corto, para la URL de unirse), `admin_token`, `estado` (`inscripcion` → `votacion` → `revelacion` → `premios` → `finalizado`), `regalo_revelando` (el que se muestra en la revelación), `top_n` (5 por defecto), `creado_en`
 - **Jugador:** `id`, `regalingo_id`, `nombre` (único dentro del regalingo), `tipo` (`movil` o `papel`), `token` (cookie; nulo en los de papel), `unido_en`
-- **Regalo:** `id`, `regalingo_id`, `numero` (nulo en la inscripción; 1..X, asignado al azar al empezar la votación), `foto`, `miniatura`, `descripcion` (opcional), `subido_por` (`admin` o `jugador`), `propietario_id` (nulo hasta que se identifica; único), `revelado` (sí/no)
+- **Regalo:** `id`, `regalingo_id`, `numero` (nulo en la inscripción; 1..X, asignado al azar al empezar la votación), `foto` y `miniatura` (opcionales), `subido_por` (`admin` o `jugador`), `propietario_id` (nulo hasta que se identifica; único), `revelado` (sí/no)
 - **Voto:** `id`, `regalingo_id`, `votante_id`, `regalo_id`, `votado_id`, `introducido_por_admin` (sí/no), `actualizado_en`
   - único por (`votante`, `regalo`): un voto por regalo
   - único por (`votante`, `votado`): cada nombre una sola vez
@@ -104,15 +106,15 @@ La lista de premios y el reparto se definen más adelante. Se programan como un 
 - [ ] 3.1 Página de unión `/r/<codigo>`: formulario con el nombre → cookie con el token; si ya tiene cookie, entra directamente
 - [ ] 3.2 Alta de jugadores con papel desde el panel (solo el nombre); editar y borrar jugadores
 - [ ] 3.3 Impedir nombres duplicados
-- [ ] 3.4 Subida de fotos por el administrador (varias a la vez)
-- [ ] 3.5 Subida anónima de la foto de su regalo por el jugador desde el móvil (cámara o galería); queda identificado sin mostrar el dueño
+- [ ] 3.4 Alta de regalos por el administrador: subir varias fotos a la vez o añadir regalos sin foto
+- [ ] 3.5 Alta anónima de su propio regalo por el jugador desde el móvil, con foto (cámara o galería) o sin ella; queda identificado sin mostrar el dueño
 - [ ] 3.6 Validar el tipo de archivo (JPEG, PNG, WebP, HEIC) y el tamaño máximo; corregir la orientación EXIF, redimensionar (p. ej. máx. 1600 px) y generar miniatura; guardar con nombre UUID y servir desde `/media/...`
-- [ ] 3.7 Reemplazar o borrar fotos (el administrador cualquiera; el jugador solo la suya)
+- [ ] 3.7 Reemplazar, quitar o borrar (el administrador cualquier regalo; el jugador solo el suyo)
 - [ ] 3.8 Contador "N jugadores · M regalos" en vivo y aviso de lo que falta para poder empezar
 
 ### Fase 4: Votación
 - [ ] 4.1 Al abrir la votación: ordenar los regalos al azar y asignarles su número
-- [ ] 4.2 Pantalla de juego: cuadrícula con todos los regalos numerados y la lista de jugadores, para que los de papel puedan apuntar
+- [ ] 4.2 Pantalla de juego: cuadrícula con todos los regalos numerados (los que no tienen foto, solo con su número) y la lista de jugadores, para que los de papel puedan apuntar
 - [ ] 4.3 Votación en el móvil: foto de cada regalo con la lista de nombres; navegación libre adelante y atrás
 - [ ] 4.4 Cambio sencillo de votos: elegir un nombre ya usado lo mueve a este regalo y deja el otro pendiente; resumen con todos los votos para revisarlos
 - [ ] 4.5 Indicador de progreso en el móvil ("has votado 5 de 10") y aviso de los regalos pendientes
