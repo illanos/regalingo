@@ -41,6 +41,9 @@ class Ajustes(BaseSettings):
     # las peticiones no llegan desde localhost.
     admin_solo_local: bool = True
 
+    # Tamaño máximo de cada foto que se sube, en megas.
+    tamano_max_foto_mb: int = 20
+
     @property
     def ruta_bd(self) -> Path:
         return self.carpeta_datos / "regalingo.db"
