@@ -1,0 +1,7 @@
+# Los .bat de Windows necesitan saltos de línea CRLF.
+*.bat text eol=crlf
+*.sh text eol=lf
+
+# Lo que no hace falta para jugar no va en el ZIP de las versiones.
+/tests export-ignore
+/.github export-ignore
