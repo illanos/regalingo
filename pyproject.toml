@@ -5,6 +5,7 @@ description = "App web para organizar partidas de Regalingo en una red local"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.168.4",
     "jinja2>=3.1.6",
     "pillow>=13.0.0",

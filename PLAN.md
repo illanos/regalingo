@@ -292,5 +292,5 @@ Hecho así: tarjetas a pantalla completa que se pasan deslizando (o con «Seguir
 - [ ] 7.3 Instrucciones en el README: instalación, arranque, firewall, misma Wi-Fi
 - [ ] 7.4 (Opcional) Exportar los resultados y hacer copia de seguridad de la BD
 - [ ] 7.5 (Opcional) `Dockerfile` y `compose.yaml`, con la carpeta `data/` como volumen y `REGALINGO_URL_PUBLICA` configurada
-- [ ] 7.6 Migraciones de la base de datos con Alembic antes de la primera partida real, para poder cambiar las tablas sin perder los regalingos guardados (mientras tanto, si cambian los modelos, basta con borrar `data/`)
+- [x] 7.6 Migraciones de la base de datos con Alembic: la app las aplica al arrancar (con copia en `data/copias/` antes de migrar) y aparta las bases de datos de antes de las migraciones. Las restricciones tienen nombre fijo para que SQLite pueda recrear tablas. Cómo crear una migración: ver el README
 - [ ] 7.7 Recuperar el acceso de un jugador con móvil que cambia de navegador o borra las cookies (p. ej. un QR personal desde el panel)

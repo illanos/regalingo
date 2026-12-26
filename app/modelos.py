@@ -11,6 +11,16 @@ from enum import StrEnum
 from sqlalchemy import CheckConstraint, Index, UniqueConstraint, text
 from sqlmodel import Field, SQLModel
 
+# Nombres fijos para las restricciones: SQLite no puede modificar una tabla en su sitio y las
+# migraciones (Alembic, en modo «batch») la recrean; para quitar o cambiar una restricción
+# tienen que poder encontrarla por su nombre.
+SQLModel.metadata.naming_convention = {
+    "ix": "ix_%(column_0_label)s",  # la de SQLAlchemy por defecto
+    "uq": "uq_%(table_name)s_%(column_0_N_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
+
 
 def ahora() -> datetime:
     return datetime.now(UTC)

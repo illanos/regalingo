@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.bd import crear_motor, crear_tablas
+from app.bd import crear_motor, migrar
 from app.config import Ajustes, obtener_ajustes
 from app.rutas import admin, inicio, jugador, publico
 
@@ -21,7 +21,7 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
     @asynccontextmanager
     async def ciclo_de_vida(app: FastAPI):
         ajustes.carpeta_fotos.mkdir(parents=True, exist_ok=True)
-        crear_tablas(motor)
+        migrar(motor)
         yield
         motor.dispose()
 

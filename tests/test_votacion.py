@@ -3,7 +3,7 @@
 import pytest
 from sqlmodel import Session, select
 
-from app.bd import crear_motor, crear_tablas
+from app.bd import crear_motor, migrar
 from app.inscripcion import alta_jugador_papel, anadir_regalos_admin, guardar_regalo_jugador, unir_jugador_movil
 from app.modelos import Estado, Voto
 from app.partida import ErrorPartida, avanzar, crear_regalingo, votos_que_faltan
@@ -23,7 +23,7 @@ from app.votacion import (
 @pytest.fixture
 def sesion(ajustes):
     motor = crear_motor(ajustes)
-    crear_tablas(motor)
+    migrar(motor)
     with Session(motor) as s:
         yield s
     motor.dispose()
