@@ -5,7 +5,7 @@
   <h1>🎁 {{ regalingo.nombre }}</h1>
   <p>Regalingo · adivina quién ha traído cada regalo</p>
 </hgroup>
-{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+{% if aviso %}<p class="aviso" role="status" data-aviso>{{ aviso }}</p>{% endif %}
 
 {% if regalingo.estado == "inscripcion" %}
 <article>
