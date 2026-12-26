@@ -185,6 +185,18 @@
   </article>
   {% endif %}
 
+  {% if regalingo.estado == "finalizado" %}
+  <article>
+    <header><strong>Resumen de cada jugador</strong></header>
+    <p><small>Cada jugador con móvil ve el suyo en el móvil. Los de papel no tienen: ábrelo aquí o en la tele y enséñaselo.</small></p>
+    <ul class="chips">
+      {% for j in jugadores %}
+      <li><a href="/admin/{{ regalingo.admin_token }}/resumen/{{ j.id }}" target="_blank">{{ j.nombre }}{% if j.tipo == "papel" %} 📝{% endif %}</a></li>
+      {% endfor %}
+    </ul>
+  </article>
+  {% endif %}
+
   {% if podio %}
   <div class="premios{% if podio.completo and regalingo.estado == 'premios' %} trofeos-primero{% endif %}{% if trofeos.completa and podio.completo and regalingo.estado == 'premios' %} tombola-primero{% endif %}">
   <article>

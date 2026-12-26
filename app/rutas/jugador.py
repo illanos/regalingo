@@ -20,6 +20,7 @@ from app.inscripcion import (
 )
 from app.modelos import Estado, Jugador, Regalingo, Regalo
 from app.partida import ErrorPartida, contar, jugadores
+from app.resumen import resumen_jugador
 from app.revelacion import contexto_resultados
 from app.votacion import (
     ES_MIO,
@@ -104,6 +105,24 @@ def _volver(regalingo: Regalingo, ruta: str = "", aviso: str | None = None) -> R
 @router.get("", response_class=HTMLResponse)
 def inicio(request: Request, sesion: Sesion, regalingo: RegalingoPublico):
     return _pagina(request, sesion, regalingo)
+
+
+@router.get("/resumen", response_class=HTMLResponse)
+def ver_resumen(request: Request, sesion: Sesion, regalingo: RegalingoPublico):
+    """Resumen final del jugador, con tarjetas animadas. Solo al terminar la partida."""
+    jugador = jugador_actual(request, sesion, regalingo)
+    if jugador is None or regalingo.estado != Estado.FINALIZADO:
+        return _volver(regalingo)
+    return plantillas.TemplateResponse(
+        request,
+        "resumen.html",
+        {
+            "regalingo": regalingo,
+            "resumen": resumen_jugador(sesion, regalingo, jugador),
+            "volver": f"/r/{regalingo.codigo}",
+            "tu": True,
+        },
+    )
 
 
 @router.post("/unirse")

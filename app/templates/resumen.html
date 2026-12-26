@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block titulo %}Tu Regalingo · {{ resumen.jugador.nombre }}{% endblock %}
+{% block clase_body %}resumen{% endblock %}
+{% block contenido %}
+{% set r = resumen %}
+<div class="diapositivas" id="diapositivas">
+
+  <section class="diapo diapo-intro">
+    <div class="contenido">
+      <div class="emoji-grande animar">🎁</div>
+      <h1 class="animar">{{ r.jugador.nombre }}</h1>
+      <p class="animar">Este ha sido tu<br><strong>{{ regalingo.nombre }}</strong></p>
+      <button type="button" class="siguiente animar">Empezar ➜</button>
+    </div>
+  </section>
+
+  <section class="diapo diapo-puesto" {% if r.en_el_podio %}data-confeti{% endif %}>
+    <div class="contenido">
+      <div class="emoji-grande animar">{{ r.medalla }}</div>
+      <p class="puesto animar">{{ r.fila.puesto }}.º <small>de {{ r.n_jugadores }}</small></p>
+      <p class="frase animar">{{ r.frase_puesto }}</p>
+      <p class="cifra animar"><span data-contar="{{ r.fila.puntos }}">{{ r.fila.puntos }}</span> puntos</p>
+      <p class="detalle animar">
+        {{ r.fila.puntos_aciertos }} por acertar{% if r.fila.puntos_dueno %} · {{ r.fila.puntos_dueno }} por tu regalo{% endif %}
+      </p>
+      <button type="button" class="siguiente animar">Seguir ➜</button>
+    </div>
+  </section>
+
+  {% if r.adivinanzas %}
+  <section class="diapo diapo-aciertos">
+    <div class="contenido">
+      <h2 class="animar">Adivinaste <span data-contar="{{ r.aciertos }}">{{ r.aciertos }}</span> de {{ r.adivinanzas|length }}</h2>
+      <p class="frase animar">{{ r.frase_aciertos }}</p>
+      <ul class="adivinanzas">
+        {% for a in r.adivinanzas %}
+        <li class="animar {{ 'acierto' if a.acierto else 'fallo' }}" style="--i: {{ loop.index0 }}">
+          {% if a.regalo.miniatura %}<img src="/media/{{ a.regalo.miniatura }}" alt="Regalo {{ a.regalo.numero }}">
+          {% else %}<span class="sin-foto">{{ a.regalo.numero }}</span>{% endif %}
+          <span class="texto">
+            <strong>{{ "✓" if a.acierto else "✗" }} N.º {{ a.regalo.numero }}: de {{ a.dueno }}</strong>
+            {% if not a.acierto %}<small>{% if a.dijo_es_mio %}Dijiste que era tuyo{% elif a.votado %}Dijiste {{ a.votado }}{% else %}Sin votar{% endif %}</small>{% endif %}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+      <button type="button" class="siguiente animar">Seguir ➜</button>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if r.mi_regalo %}
+  {% set m = r.mi_regalo %}
+  <section class="diapo diapo-regalo">
+    <div class="contenido">
+      <h2 class="animar">Tu regalo</h2>
+      {% if m.regalo.miniatura %}<img class="foto-regalo animar" src="/media/{{ m.regalo.miniatura }}" alt="Tu regalo">
+      {% else %}<div class="sin-foto grande animar">{{ m.regalo.numero }}</div>{% endif %}
+      <p class="cifra animar">Lo adivinaron <span data-contar="{{ m.acertantes|length }}">{{ m.acertantes|length }}</span> de {{ m.n_votantes }}</p>
+      <p class="frase animar">{{ r.frase_regalo }}</p>
+      {% if m.acertantes %}
+      <ul class="chips animar">{% for n in m.acertantes %}<li class="terminado">{{ n }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if m.sospechosos %}
+      <p class="animar">Otros creían que era de…</p>
+      <ul class="chips sospechosos animar">
+        {% for n, veces in m.sospechosos %}<li>{{ n }}{% if veces > 1 %} ×{{ veces }}{% endif %}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% if m.puntos %}<p class="detalle animar">+{{ m.puntos }} puntos por tu regalo</p>{% endif %}
+      <button type="button" class="siguiente animar">Seguir ➜</button>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if r.trofeos %}
+  <section class="diapo diapo-trofeos" data-confeti>
+    <div class="contenido">
+      <h2 class="animar">{{ "Tu trofeo" if r.trofeos|length == 1 else "Tus trofeos" }}</h2>
+      <ul class="trofeos-resumen">
+        {% for tipo, detalle in r.trofeos %}
+        <li class="animar" style="--i: {{ loop.index0 }}">
+          <span class="emoji">{{ tipo.emoji }}</span>
+          <strong>{{ tipo.titulo }}</strong>
+          <small>{{ detalle }}</small>
+        </li>
+        {% endfor %}
+      </ul>
+      <button type="button" class="siguiente animar">Seguir ➜</button>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if r.hay_tombola %}
+  <section class="diapo diapo-tombola">
+    <div class="contenido">
+      <div class="emoji-grande animar">🎟️</div>
+      {% if r.premios %}
+      {% set t = r.premios %}
+      <p class="cifra animar">Te llevas <span data-contar="{{ t.total }}">{{ t.total }}</span> {{ "premio" if t.total == 1 else "premios" }}</p>
+      <p class="detalle animar">{% set de = "tus" %}{% include "parciales/desglose_premios.html" %}</p>
+      {% else %}
+      <p class="cifra animar">Esta vez no te tocó premio en la tómbola</p>
+      <p class="detalle animar">¡Pero te llevas un regalo y unas risas!</p>
+      {% endif %}
+      <button type="button" class="siguiente animar">Seguir ➜</button>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="diapo diapo-final">
+    <div class="contenido">
+      <div class="emoji-grande animar">🎉</div>
+      <h2 class="animar">¡Gracias por jugar, {{ r.jugador.nombre }}!</h2>
+      <p class="animar">{{ r.fila.puesto }}.º · {{ r.fila.puntos }} puntos · {{ r.aciertos }} aciertos{% if r.trofeos %} · {{ r.trofeos|length }} {{ "trofeo" if r.trofeos|length == 1 else "trofeos" }}{% endif %}{% if r.premios %} · {{ r.premios.total }} {{ "premio" if r.premios.total == 1 else "premios" }}{% endif %}</p>
+      <button type="button" class="volver-a-ver animar">↺ Volver a verlo</button>
+      <a href="{{ volver }}" class="secondary animar" role="button">{{ "Volver" if tu else "Volver al panel" }}</a>
+    </div>
+  </section>
+</div>
+<nav class="puntos-diapo" aria-hidden="true"></nav>
+<script src="{{ url_for('static', path='js/resumen.js') }}" defer></script>
+{% endblock %}

@@ -7,6 +7,9 @@
     <h1>Hola, {{ jugador.nombre }}</h1>
     <p>🎁 {{ regalingo.nombre }} · {{ NOMBRES_ESTADO[regalingo.estado] }}</p>
   </hgroup>
+  {% if regalingo.estado == "finalizado" %}
+  <a href="/r/{{ regalingo.codigo }}/resumen" role="button" class="boton-resumen">✨ Ver tu resumen</a>
+  {% endif %}
 
   {% if regalingo.estado == "inscripcion" %}
   <article>
