@@ -10,7 +10,7 @@ from app.inscripcion import alta_jugador_papel, anadir_regalos_admin, unir_jugad
 from app.modelos import Estado
 from app.partida import ErrorPartida, actualizar_ajustes, avanzar, crear_regalingo, paso_siguiente, regalos
 from app.revelacion import clasificacion, mostrar_siguiente_puesto, podio, revelar
-from app.tombola import Premios, marcar_recogido, premios_del_podio, premios_por_puesto, repartir_premios, tombola
+from app.tombola import Premios, empezar_tombola, marcar_recogido, premios_del_podio, premios_por_puesto, repartir_premios, tombola
 from app.trofeos import ceremonia, entregar_siguiente_trofeo
 from app.votacion import votar
 
@@ -176,8 +176,11 @@ def test_sin_premios_no_hay_tombola(sesion, ajustes):
 def test_turnos_de_la_tombola(sesion, ajustes):
     r, js = preparar(sesion, ajustes)
     with pytest.raises(ErrorPartida, match="después del podio"):
-        marcar_recogido(sesion, r)
+        empezar_tombola(sesion, r)
     terminar_ceremonia(sesion, r)
+    with pytest.raises(ErrorPartida, match="Primero empieza"):
+        marcar_recogido(sesion, r)
+    empezar_tombola(sesion, r)
     t = tombola(sesion, r)
     primero, segundo = t.turnos[0], t.turnos[1]
     assert t.actual == primero and t.antes_que(segundo.jugador_id) == 1
@@ -199,7 +202,7 @@ def test_los_ajustes_recalculan_la_tombola_hasta_que_empieza(sesion, ajustes):
     actualizar_ajustes(sesion, r, r.nombre, r.top_n, 2, 5, n_premios=40, porcentaje_podio=50)
     assert tombola(sesion, r).total_premios == 40
     terminar_ceremonia(sesion, r)
-    marcar_recogido(sesion, r)
+    empezar_tombola(sesion, r)
     with pytest.raises(ErrorPartida, match="ya ha empezado"):
         actualizar_ajustes(sesion, r, r.nombre, r.top_n, 2, 5, n_premios=10)
     actualizar_ajustes(sesion, r, "Otro nombre", r.top_n, 2, 5)  # el nombre sí se puede cambiar

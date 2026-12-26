@@ -52,6 +52,7 @@ class Regalingo(SQLModel, table=True):
     puntos_dueno_max: int = Field(default=5, ge=0)  # para el dueño si solo lo acierta uno
     n_premios: int = Field(default=0, ge=0)  # premios físicos de la tómbola (0 = sin tómbola)
     porcentaje_podio: int = Field(default=60, ge=0, le=100)  # parte de los premios para el podio
+    tombola_empezada: bool = False  # el administrador ha empezado a llamar a los jugadores
     creado_en: datetime = Field(default_factory=ahora)
 
 

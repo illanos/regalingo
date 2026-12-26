@@ -107,6 +107,8 @@ def calcular_reparto(sesion: Session, regalingo: Regalingo) -> None:
     from app.revelacion import clasificacion
 
     sesion.exec(delete(Reparto).where(Reparto.regalingo_id == regalingo.id))
+    regalingo.tombola_empezada = False
+    sesion.add(regalingo)
     if regalingo.n_premios <= 0:
         return
     filas = clasificacion(sesion, regalingo)
@@ -164,10 +166,6 @@ class Tombola:
         return self.actual is None
 
     @property
-    def empezada(self) -> bool:
-        return any(t.recogido for t in self.turnos)
-
-    @property
     def recogidos(self) -> int:
         return sum(1 for t in self.turnos if t.recogido)
 
@@ -205,19 +203,39 @@ def tombola(sesion: Session, regalingo: Regalingo) -> Tombola | None:
     )
 
 
-def marcar_recogido(sesion: Session, regalingo: Regalingo) -> None:
-    """El jugador del turno actual ya ha sacado sus premios: pasa al siguiente."""
+def _exigir_tombola(sesion: Session, regalingo: Regalingo) -> Tombola:
     from app.partida import ErrorPartida
-    from app.revelacion import podio
-    from app.trofeos import ceremonia
 
     if regalingo.estado != Estado.PREMIOS:
         raise ErrorPartida("No estamos en la entrega de premios.")
     t = tombola(sesion, regalingo)
     if t is None:
         raise ErrorPartida("En este regalingo no hay tómbola.")
+    return t
+
+
+def empezar_tombola(sesion: Session, regalingo: Regalingo) -> None:
+    from app.partida import ErrorPartida
+    from app.revelacion import podio
+    from app.trofeos import ceremonia
+
+    _exigir_tombola(sesion, regalingo)
     if not podio(sesion, regalingo).completo or not ceremonia(sesion, regalingo).completa:
         raise ErrorPartida("La tómbola empieza después del podio y de los trofeos.")
+    if regalingo.tombola_empezada:
+        raise ErrorPartida("La tómbola ya ha empezado.")
+    regalingo.tombola_empezada = True
+    sesion.add(regalingo)
+    sesion.commit()
+
+
+def marcar_recogido(sesion: Session, regalingo: Regalingo) -> None:
+    """El jugador del turno actual ya ha sacado sus premios: pasa al siguiente."""
+    from app.partida import ErrorPartida
+
+    t = _exigir_tombola(sesion, regalingo)
+    if not regalingo.tombola_empezada:
+        raise ErrorPartida("Primero empieza la tómbola.")
     actual = t.actual
     if actual is None:
         raise ErrorPartida("Ya se han repartido todos los premios.")

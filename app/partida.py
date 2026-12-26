@@ -221,7 +221,7 @@ def actualizar_ajustes(
     porcentaje_podio: int | None = None,
 ) -> None:
     """Cambia los ajustes. En la fase de premios se recalcula la tómbola si aún no ha empezado."""
-    from app.tombola import calcular_reparto, tombola
+    from app.tombola import calcular_reparto
 
     if regalingo.estado == Estado.FINALIZADO:
         raise ErrorPartida("La partida ya ha terminado: no se pueden cambiar los ajustes.")
@@ -243,12 +243,10 @@ def actualizar_ajustes(
              regalingo.n_premios, regalingo.porcentaje_podio)
     despues = (top_n, puntos_acierto, puntos_dueno_max, n_premios, porcentaje_podio)
     recalcular = regalingo.estado == Estado.PREMIOS and antes != despues
-    if recalcular:
-        bolsa = tombola(sesion, regalingo)
-        if bolsa and bolsa.empezada:
-            raise ErrorPartida(
-                "La tómbola ya ha empezado: ya no se pueden cambiar los puntos, el podio ni los premios."
-            )
+    if recalcular and regalingo.tombola_empezada:
+        raise ErrorPartida(
+            "La tómbola ya ha empezado: ya no se pueden cambiar los puntos, el podio ni los premios."
+        )
     regalingo.nombre = nombre
     regalingo.top_n = top_n
     regalingo.puntos_acierto = puntos_acierto
