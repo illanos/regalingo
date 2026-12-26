@@ -82,6 +82,9 @@
     <p class="grande">🏆 Entrega de premios</p>
     {% include "parciales/podio.html" %}
     {% if podio.completo and podio.filas|length > podio.filas_visibles()|length %}{% include "parciales/clasificacion.html" %}{% endif %}
+  {% elif ficha %}
+    <p class="grande">✨ Resúmenes · {{ ficha_n }} de {{ n_jugadores }}</p>
+    {% include "parciales/ficha_resumen.html" %}
   {% else %}
     <p class="grande">¡Gracias por jugar!</p>
     {% include "parciales/podio.html" %}

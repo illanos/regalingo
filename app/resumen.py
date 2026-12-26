@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from sqlmodel import Session, select
 
 from app.animales import Animal, animal_del_puesto
-from app.modelos import Jugador, Regalingo, Regalo, Voto
+from app.modelos import Estado, Jugador, Regalingo, Regalo, Voto
 from app.partida import jugadores, regalos
 from app.puntuacion import Fila
 from app.revelacion import clasificacion, puntos_por_regalo
@@ -144,3 +144,38 @@ def resumen_jugador(sesion: Session, regalingo: Regalingo, jugador: Jugador) -> 
     resumen.premios = bolsa.de_jugador(jugador.id) if bolsa else None
     return resumen
 
+
+
+# --- Pase de resúmenes en la pantalla de juego ---
+
+
+def orden_del_pase(sesion: Session, regalingo: Regalingo) -> list[int]:
+    """Jugadores en el orden del pase: del último puesto al primero, para acabar con quien gana."""
+    return [f.jugador_id for f in reversed(clasificacion(sesion, regalingo))]
+
+
+def poner_en_pantalla(sesion: Session, regalingo: Regalingo, jugador_id: int | None) -> None:
+    """Enseña en la pantalla de juego el resumen de un jugador (None para quitarlo)."""
+    from app.partida import ErrorPartida
+
+    if regalingo.estado != Estado.FINALIZADO:
+        raise ErrorPartida("Los resúmenes se ven al terminar la partida.")
+    if jugador_id is not None:
+        jugador = sesion.get(Jugador, jugador_id)
+        if jugador is None or jugador.regalingo_id != regalingo.id:
+            raise ErrorPartida("Ese jugador no existe.")
+    regalingo.resumen_en_pantalla = jugador_id
+    sesion.add(regalingo)
+    sesion.commit()
+
+
+def siguiente_en_pantalla(sesion: Session, regalingo: Regalingo) -> None:
+    """Pasa al resumen del siguiente jugador del pase; después del último, se quita."""
+    orden = orden_del_pase(sesion, regalingo)
+    actual = regalingo.resumen_en_pantalla
+    if actual not in orden:
+        siguiente = orden[0] if orden else None
+    else:
+        i = orden.index(actual) + 1
+        siguiente = orden[i] if i < len(orden) else None
+    poner_en_pantalla(sesion, regalingo, siguiente)

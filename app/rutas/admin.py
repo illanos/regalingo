@@ -40,7 +40,7 @@ from app.votacion import (
     rellenar_votos,
     votos_de,
 )
-from app.resumen import resumen_jugador
+from app.resumen import poner_en_pantalla, resumen_jugador, siguiente_en_pantalla
 from app.tombola import deshacer_sacado, empezar_tombola, marcar_sacado
 from app.trofeos import entregar_siguiente_trofeo
 from app.web import AjustesApp, RegalingoAdmin, Sesion, leer_fotos, plantillas, url_jugadores
@@ -249,6 +249,51 @@ def _formulario_votos(
         },
         status_code=400 if error else 200,
     )
+
+
+@router.get("/resumenes", response_class=HTMLResponse)
+def ver_resumenes(request: Request, sesion: Sesion, regalingo: RegalingoAdmin, error: str | None = None):
+    """Todos los resúmenes, con el pase por la pantalla de juego."""
+    if regalingo.estado != Estado.FINALIZADO:
+        return _volver(regalingo)
+    resumenes = [resumen_jugador(sesion, regalingo, jugador) for jugador in jugadores(sesion, regalingo)]
+    resumenes.sort(key=lambda r: (r.fila.puesto, r.jugador.nombre.lower()))
+    return plantillas.TemplateResponse(
+        request,
+        "admin/resumenes.html",
+        {"regalingo": regalingo, "resumenes": resumenes, "error": error},
+        status_code=400 if error else 200,
+    )
+
+
+def _volver_a_resumenes(regalingo: Regalingo) -> RedirectResponse:
+    return RedirectResponse(f"/admin/{regalingo.admin_token}/resumenes", status_code=303)
+
+
+@router.post("/pantalla/resumen")
+def resumen_en_pantalla(
+    request: Request,
+    sesion: Sesion,
+    regalingo: RegalingoAdmin,
+    jugador_id: Annotated[str, Form()] = "",
+    volver: Annotated[str, Form()] = "resumenes",
+):
+    try:
+        poner_en_pantalla(sesion, regalingo, int(jugador_id) if jugador_id.isdigit() else None)
+    except ErrorPartida as e:
+        return ver_resumenes(request, sesion, regalingo, error=str(e))
+    return _volver(regalingo) if volver == "panel" else _volver_a_resumenes(regalingo)
+
+
+@router.post("/pantalla/resumen/siguiente")
+def siguiente_resumen(
+    request: Request, sesion: Sesion, regalingo: RegalingoAdmin, volver: Annotated[str, Form()] = "resumenes"
+):
+    try:
+        siguiente_en_pantalla(sesion, regalingo)
+    except ErrorPartida as e:
+        return ver_resumenes(request, sesion, regalingo, error=str(e))
+    return _volver(regalingo) if volver == "panel" else _volver_a_resumenes(regalingo)
 
 
 @router.get("/resumen/{jugador_id}", response_class=HTMLResponse)

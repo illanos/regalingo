@@ -132,8 +132,16 @@ def test_partida_completa(app, cliente, nuevo, sesion):
         assert "Te llevas" in resumen and "Tu regalo" in resumen
         resumen = moviles["Dani"].get(f"/r/{r.codigo}/resumen").text
         assert "4.º <small>de 4</small>" in resumen
-        panel = cliente.get(admin).text
-        assert f'/admin/{r.admin_token}/resumen/{jugadores["Carlos"].id}' in panel
+        assert f"{admin}/resumenes" in cliente.get(admin).text
+        pagina = cliente.get(f"{admin}/resumenes").text
+        assert f'{admin}/resumen/{jugadores["Carlos"].id}' in pagina and "Carlos</strong> 📝" in pagina
+        # Pase en la pantalla de juego: del último puesto (Dani) al primero.
+        cliente.post(f"{admin}/pantalla/resumen/siguiente")
+        assert "Resúmenes · 1 de 4" in moviles["Bea"].get(f"/pantalla/{r.codigo}").text
+        assert '<div class="nombre">Dani</div>' in moviles["Bea"].get(f"/pantalla/{r.codigo}").text
+        for _ in range(4):
+            cliente.post(f"{admin}/pantalla/resumen/siguiente")
+        assert "¡Gracias por jugar!" in moviles["Bea"].get(f"/pantalla/{r.codigo}").text  # tras el último, se quita
         resumen = cliente.get(f"{admin}/resumen/{jugadores['Carlos'].id}").text
         assert "¡Gracias por jugar, Carlos!" in resumen and "Volver al panel" in resumen
     finally:

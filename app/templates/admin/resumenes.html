@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Resúmenes · {{ regalingo.nombre }}{% endblock %}
+{% block contenido %}
+<hgroup>
+  <h1>Resúmenes</h1>
+  <p>🎁 {{ regalingo.nombre }} · <a href="/admin/{{ regalingo.admin_token }}">Volver al panel</a></p>
+</hgroup>
+
+{% set actual = resumenes | selectattr("jugador.id", "equalto", regalingo.resumen_en_pantalla) | first %}
+<article>
+  {% set en_pantalla = actual.jugador.nombre if actual else None %}
+  {% set volver = "resumenes" %}
+  {% include "parciales/controles_pase.html" %}
+</article>
+
+<div class="fichas-resumen">
+  {% for r in resumenes %}
+  <article class="ficha-mini{% if r.jugador.id == regalingo.resumen_en_pantalla %} en-pantalla{% endif %}">
+    <div class="cabecera">
+      <span class="animal" title="{{ r.animal.nombre }}">{{ r.animal.emoji }}</span>
+      <span><strong>{{ r.jugador.nombre }}</strong>{% if r.jugador.tipo == "papel" %} 📝{% endif %}<br>
+        <small>{{ r.fila.puesto }}.º · {{ r.fila.puntos }} puntos · {{ r.aciertos }} de {{ r.adivinanzas|length }} aciertos</small></span>
+    </div>
+    <p class="trofeos-mini">
+      {% for tipo, detalle in r.trofeos %}<span title="{{ tipo.titulo }}: {{ detalle }}">{{ tipo.emoji }}</span>{% endfor %}
+      {% if r.premios %}<span class="premios-mini">🎟️ {{ r.premios.total }}</span>{% endif %}
+    </p>
+    <div class="acciones">
+      <a href="/admin/{{ regalingo.admin_token }}/resumen/{{ r.jugador.id }}" target="_blank" role="button" class="secondary outline">Ver resumen</a>
+      <form method="post" action="/admin/{{ regalingo.admin_token }}/pantalla/resumen">
+        <input type="hidden" name="jugador_id" value="{{ r.jugador.id }}">
+        <button type="submit" class="outline">📺 En la pantalla</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

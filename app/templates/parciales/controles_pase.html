@@ -1,0 +1,22 @@
+{# Controles del pase de resúmenes en la pantalla de juego. Necesita `regalingo`, `en_pantalla` (nombre o None) y `volver`. #}
+<div class="controles-pase">
+  {% if en_pantalla %}
+  <p>📺 En la pantalla de juego: <strong>{{ en_pantalla }}</strong></p>
+  <div class="grid">
+    <form method="post" action="/admin/{{ regalingo.admin_token }}/pantalla/resumen/siguiente">
+      <input type="hidden" name="volver" value="{{ volver }}">
+      <button type="submit">Siguiente ▶</button>
+    </form>
+    <form method="post" action="/admin/{{ regalingo.admin_token }}/pantalla/resumen">
+      <input type="hidden" name="volver" value="{{ volver }}">
+      <button type="submit" class="secondary outline">Quitar de la pantalla</button>
+    </form>
+  </div>
+  {% else %}
+  <form method="post" action="/admin/{{ regalingo.admin_token }}/pantalla/resumen/siguiente">
+    <input type="hidden" name="volver" value="{{ volver }}">
+    <button type="submit">▶ Pasar los resúmenes en la pantalla de juego</button>
+  </form>
+  <p><small>Del último puesto al primero: tú vas pasando al siguiente.</small></p>
+  {% endif %}
+</div>

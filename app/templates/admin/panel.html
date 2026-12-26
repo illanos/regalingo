@@ -187,13 +187,11 @@
 
   {% if regalingo.estado == "finalizado" %}
   <article>
-    <header><strong>Resumen de cada jugador</strong></header>
-    <p><small>Cada jugador con móvil ve el suyo en el móvil. Los de papel no tienen: ábrelo aquí o en la tele y enséñaselo.</small></p>
-    <ul class="chips">
-      {% for j in jugadores %}
-      <li><a href="/admin/{{ regalingo.admin_token }}/resumen/{{ j.id }}" target="_blank">{{ j.nombre }}{% if j.tipo == "papel" %} 📝{% endif %}</a></li>
-      {% endfor %}
-    </ul>
+    <header><strong>Resúmenes de los jugadores</strong></header>
+    <p><a href="/admin/{{ regalingo.admin_token }}/resumenes" role="button" class="boton-resumen">📋 Ver los resúmenes de todos</a></p>
+    {% set en_pantalla = (jugadores | selectattr("id", "equalto", regalingo.resumen_en_pantalla) | map(attribute="nombre") | first) %}
+    {% set volver = "panel" %}
+    {% include "parciales/controles_pase.html" %}
   </article>
   {% endif %}
 
