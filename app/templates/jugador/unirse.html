@@ -5,6 +5,7 @@
   <h1>🎁 {{ regalingo.nombre }}</h1>
   <p>Regalingo · adivina quién ha traído cada regalo</p>
 </hgroup>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
 
 {% if regalingo.estado == "inscripcion" %}
 <article>
@@ -17,12 +18,13 @@
     <button type="submit">Unirme</button>
   </form>
 </article>
-<p><small>Ya hay {{ n_jugadores }} jugadores apuntados.</small></p>
+<p><small>Ya hay {{ n_jugadores }} jugadores apuntados.
+  ¿Ya te habías unido desde otro móvil o navegador? Pide al administrador tu QR de acceso.</small></p>
 {% else %}
 <article>
   <p>La inscripción ya está cerrada.</p>
   <p><small>Si ya te habías unido, entra desde el mismo móvil y navegador que usaste.
-    Si no puedes, pide al administrador que te apunte en papel.</small></p>
+    Si no puedes, pide al administrador tu QR de acceso.</small></p>
 </article>
 {% endif %}
 {% endblock %}

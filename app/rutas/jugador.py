@@ -14,7 +14,9 @@ from app.fotos import ErrorFoto
 from app.inscripcion import (
     borrar_regalo,
     guardar_regalo_jugador,
+    jugador_por_recuperacion,
     jugador_por_token,
+    recuperar_acceso,
     regalo_anadido_por,
     unir_jugador_movil,
 )
@@ -44,6 +46,13 @@ def nombre_cookie(regalingo: Regalingo) -> str:
 
 def jugador_actual(request: Request, sesion, regalingo: Regalingo) -> Jugador | None:
     return jugador_por_token(sesion, regalingo, request.cookies.get(nombre_cookie(regalingo)))
+
+
+def _dar_cookie(respuesta: RedirectResponse, regalingo: Regalingo, jugador: Jugador) -> RedirectResponse:
+    respuesta.set_cookie(
+        nombre_cookie(regalingo), jugador.token, max_age=DURACION_COOKIE, httponly=True, samesite="lax"
+    )
+    return respuesta
 
 
 def _contexto_votacion(sesion, regalingo: Regalingo, jugador: Jugador) -> dict:
@@ -135,15 +144,33 @@ def unirse(
         jugador = unir_jugador_movil(sesion, regalingo, nombre)
     except ErrorPartida as e:
         return _pagina(request, sesion, regalingo, error=str(e), nombre=nombre)
-    respuesta = _volver(regalingo)
-    respuesta.set_cookie(
-        nombre_cookie(regalingo),
-        jugador.token,
-        max_age=DURACION_COOKIE,
-        httponly=True,
-        samesite="lax",
+    return _dar_cookie(_volver(regalingo), regalingo, jugador)
+
+
+# --- Recuperar el acceso desde otro navegador ---
+
+
+@router.get("/entrar/{token}", response_class=HTMLResponse)
+def ver_entrar(request: Request, sesion: Sesion, regalingo: RegalingoPublico, token: str):
+    """Página del enlace de recuperación. Pide confirmar con un botón: así las vistas
+    previas de enlaces (WhatsApp, Telegram…) no gastan el enlace al abrirlo."""
+    jugador = jugador_por_recuperacion(sesion, regalingo, token)
+    return plantillas.TemplateResponse(
+        request,
+        "jugador/entrar.html",
+        {"regalingo": regalingo, "jugador": jugador, "actual": jugador_actual(request, sesion, regalingo)},
+        status_code=200 if jugador else 404,
     )
-    return respuesta
+
+
+@router.post("/entrar/{token}")
+def entrar(sesion: Sesion, regalingo: RegalingoPublico, token: str):
+    try:
+        jugador = recuperar_acceso(sesion, regalingo, token)
+    except ErrorPartida as e:
+        return _volver(regalingo, aviso=str(e))
+    respuesta = _volver(regalingo, aviso=f"¡Hola, {jugador.nombre}! Ya puedes seguir jugando desde aquí.")
+    return _dar_cookie(respuesta, regalingo, jugador)
 
 
 @router.post("/mi-regalo")

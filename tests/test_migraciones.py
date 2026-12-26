@@ -31,6 +31,10 @@ def test_las_migraciones_dejan_la_base_igual_que_los_modelos(ajustes):
         warnings.simplefilter("ignore")  # Alembic avisa de que no compara el índice con lower(nombre)
         diferencias = compare_metadata(MigrationContext.configure(conexion), SQLModel.metadata)
     assert diferencias == []
+    # Alembic no ve los índices con expresiones: si una migración recrea la tabla, se perderían.
+    with motor.connect() as conexion:
+        indices = conexion.exec_driver_sql("select name from sqlite_master where type = 'index'").scalars().all()
+    assert "ux_jugador_nombre" in indices
     assert revision_actual(motor) == ultima_revision()
     motor.dispose()
 

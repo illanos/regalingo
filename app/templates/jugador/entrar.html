@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}{{ regalingo.nombre }} · Recuperar el acceso{% endblock %}
+{% block contenido %}
+<hgroup>
+  <h1>🎁 {{ regalingo.nombre }}</h1>
+  <p>Recuperar el acceso</p>
+</hgroup>
+
+{% if jugador %}
+<article>
+  <h2>¿Eres {{ jugador.nombre }}?</h2>
+  <p>Con este enlace sigues jugando desde este navegador, con tu regalo y tus votos.</p>
+  {% if actual and actual.id != jugador.id %}
+  <p class="aviso">En este navegador ya has entrado como <strong>{{ actual.nombre }}</strong>.
+    Si sigues, entrarás como {{ jugador.nombre }}.</p>
+  {% endif %}
+  <form method="post">
+    <button type="submit">Sí, soy {{ jugador.nombre }}</button>
+  </form>
+  <p><small>El enlace solo sirve una vez. Si tenías la partida abierta en otro navegador o móvil, allí se cerrará.</small></p>
+</article>
+{% else %}
+<article>
+  <p>Este enlace ya se ha usado o ha caducado.</p>
+  <p><small>Pide al administrador que te enseñe otro QR de acceso.</small></p>
+  <a href="/r/{{ regalingo.codigo }}" role="button" class="secondary">Ir al regalingo</a>
+</article>
+{% endif %}
+{% endblock %}

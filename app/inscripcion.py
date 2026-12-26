@@ -79,6 +79,49 @@ def jugador_por_token(sesion: Session, regalingo: Regalingo, token: str | None) 
     return sesion.exec(consulta).first()
 
 
+# --- Recuperar el acceso ---
+
+
+def crear_enlace_recuperacion(sesion: Session, regalingo: Regalingo, jugador_id: int) -> Jugador:
+    """Prepara un enlace de un solo uso para que un jugador entre desde otro navegador.
+
+    Sirve si cambia de móvil o de navegador, o borra las cookies. Uno nuevo anula
+    el anterior. Los jugadores en papel no tienen acceso desde el móvil.
+    """
+    jugador = obtener_jugador(sesion, regalingo, jugador_id)
+    if jugador.tipo != TipoJugador.MOVIL:
+        raise ErrorPartida(f"{jugador.nombre} juega en papel: no tiene acceso desde el móvil.")
+    jugador.token_recuperacion = secrets.token_urlsafe(16)
+    sesion.add(jugador)
+    sesion.commit()
+    sesion.refresh(jugador)
+    return jugador
+
+
+def jugador_por_recuperacion(sesion: Session, regalingo: Regalingo, token: str) -> Jugador | None:
+    consulta = select(Jugador).where(
+        Jugador.regalingo_id == regalingo.id, Jugador.token_recuperacion == token
+    )
+    return sesion.exec(consulta).first()
+
+
+def recuperar_acceso(sesion: Session, regalingo: Regalingo, token: str) -> Jugador:
+    """Gasta el enlace de recuperación y da al jugador un token nuevo para la cookie.
+
+    El token viejo deja de valer: el navegador anterior pierde el acceso, por si
+    el móvil lo tiene ahora otra persona.
+    """
+    jugador = jugador_por_recuperacion(sesion, regalingo, token)
+    if jugador is None:
+        raise ErrorPartida("Este enlace ya se ha usado o ha caducado. Pide otro al administrador.")
+    jugador.token = secrets.token_urlsafe(16)
+    jugador.token_recuperacion = None
+    sesion.add(jugador)
+    sesion.commit()
+    sesion.refresh(jugador)
+    return jugador
+
+
 def renombrar_jugador(sesion: Session, regalingo: Regalingo, jugador_id: int, nombre: str) -> None:
     jugador = obtener_jugador(sesion, regalingo, jugador_id)
     jugador.nombre = _limpiar_nombre(nombre)

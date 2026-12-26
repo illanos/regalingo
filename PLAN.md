@@ -293,4 +293,4 @@ Hecho así: tarjetas a pantalla completa que se pasan deslizando (o con «Seguir
 - [ ] 7.4 (Opcional) Exportar los resultados y hacer copia de seguridad de la BD
 - [ ] 7.5 (Opcional) `Dockerfile` y `compose.yaml`, con la carpeta `data/` como volumen y `REGALINGO_URL_PUBLICA` configurada
 - [x] 7.6 Migraciones de la base de datos con Alembic: la app las aplica al arrancar (con copia en `data/copias/` antes de migrar) y aparta las bases de datos de antes de las migraciones. Las restricciones tienen nombre fijo para que SQLite pueda recrear tablas. Cómo crear una migración: ver el README
-- [ ] 7.7 Recuperar el acceso de un jugador con móvil que cambia de navegador o borra las cookies (p. ej. un QR personal desde el panel)
+- [x] 7.7 Recuperar el acceso de un jugador con móvil que cambia de navegador o borra las cookies: desde el panel, «📱 QR de acceso» genera un QR (y enlace) personal de un solo uso. Al abrirlo pide confirmar («¿Eres Ana?») para que las vistas previas de enlaces no lo gasten; al entrar, el jugador recibe un token nuevo y el navegador anterior pierde el acceso. Funciona en cualquier fase
