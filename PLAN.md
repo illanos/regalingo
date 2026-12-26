@@ -175,6 +175,8 @@ Al terminar, cada jugador ve en el móvil un **resumen de su partida**, muy visu
 
 Se puede volver a ver al final. Los jugadores en papel no tienen móvil: su resumen se puede ver en la pantalla de juego o en el portátil.
 
+Hecho así: tarjetas a pantalla completa que se pasan deslizando (o con «Seguir»), con las cifras contando desde cero, los elementos apareciendo uno a uno y confeti en el podio y en los trofeos; sin animaciones si el dispositivo pide reducir el movimiento. El jugador lo abre con «Ver tu resumen» en el móvil al terminar la partida; el panel enlaza el de cada jugador (los de papel marcados con 📝) para abrirlo en el portátil o en la tele. Cada tarjeta tiene su enlace (`#diapo-puesto`, `#diapo-aciertos`…).
+
 ## Dudas abiertas
 
 - Revisar el catálogo de trofeos (títulos y criterios) cuando se pruebe con datos reales.
@@ -276,8 +278,8 @@ Se puede volver a ver al final. Los jugadores en papel no tienen móvil: su resu
 - [x] 6.7 Número de premios de la tómbola: al crear el regalingo y en los ajustes (0 = sin tómbola)
 - [x] 6.8 Módulo de reparto de premios, separado y con tests: se reparten todos, de mayor a menor en el podio y extra por cada trofeo
 - [x] 6.9 Tómbola: la pantalla de juego llama a cada jugador con cuántos premios saca; el administrador marca cuándo ha terminado
-- [ ] 6.10 Resumen final de cada jugador en el móvil, con tarjetas animadas: puesto, aciertos, su regalo, trofeos y premios
-- [ ] 6.11 Resumen de los jugadores en papel, en la pantalla de juego o en el portátil
+- [x] 6.10 Resumen final de cada jugador en el móvil, con tarjetas animadas: puesto, aciertos, su regalo, trofeos y premios
+- [x] 6.11 Resumen de los jugadores en papel, en la pantalla de juego o en el portátil
 
 ### Fase 7: Pulido y puesta en marcha
 - [ ] 7.1 Revisar el diseño en móvil (jugadores) y en portátil o tele (administrador y pantalla de juego)

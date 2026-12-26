@@ -673,8 +673,15 @@ body.resumen main.container {
   padding: 2rem 1.25rem 3.5rem;
   text-align: center;
 }
+/* Pico da su propio color a títulos, párrafos y negritas: en las tarjetas, el de la tarjeta */
 .diapo h1,
-.diapo h2 {
+.diapo h2,
+.diapo p,
+.diapo strong,
+.diapo small,
+.diapo span,
+.diapo ul,
+.diapo li {
   color: inherit;
 }
 .diapo h1 {
@@ -807,7 +814,12 @@ body.resumen main.container {
   justify-content: center;
 }
 .diapo .chips li {
+  background: rgba(255, 255, 255, 0.85);
   color: #2b2140;
+}
+.diapo .chips li.terminado {
+  background: #fff;
+  font-weight: bold;
 }
 
 /* Trofeos */

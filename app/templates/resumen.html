@@ -5,7 +5,7 @@
 {% set r = resumen %}
 <div class="diapositivas" id="diapositivas">
 
-  <section class="diapo diapo-intro">
+  <section class="diapo diapo-intro" id="diapo-intro">
     <div class="contenido">
       <div class="emoji-grande animar">🎁</div>
       <h1 class="animar">{{ r.jugador.nombre }}</h1>
@@ -14,7 +14,7 @@
     </div>
   </section>
 
-  <section class="diapo diapo-puesto" {% if r.en_el_podio %}data-confeti{% endif %}>
+  <section class="diapo diapo-puesto" id="diapo-puesto" {% if r.en_el_podio %}data-confeti{% endif %}>
     <div class="contenido">
       <div class="emoji-grande animar">{{ r.medalla }}</div>
       <p class="puesto animar">{{ r.fila.puesto }}.º <small>de {{ r.n_jugadores }}</small></p>
@@ -28,7 +28,7 @@
   </section>
 
   {% if r.adivinanzas %}
-  <section class="diapo diapo-aciertos">
+  <section class="diapo diapo-aciertos" id="diapo-aciertos">
     <div class="contenido">
       <h2 class="animar">Adivinaste <span data-contar="{{ r.aciertos }}">{{ r.aciertos }}</span> de {{ r.adivinanzas|length }}</h2>
       <p class="frase animar">{{ r.frase_aciertos }}</p>
@@ -51,7 +51,7 @@
 
   {% if r.mi_regalo %}
   {% set m = r.mi_regalo %}
-  <section class="diapo diapo-regalo">
+  <section class="diapo diapo-regalo" id="diapo-regalo">
     <div class="contenido">
       <h2 class="animar">Tu regalo</h2>
       {% if m.regalo.miniatura %}<img class="foto-regalo animar" src="/media/{{ m.regalo.miniatura }}" alt="Tu regalo">
@@ -59,6 +59,7 @@
       <p class="cifra animar">Lo adivinaron <span data-contar="{{ m.acertantes|length }}">{{ m.acertantes|length }}</span> de {{ m.n_votantes }}</p>
       <p class="frase animar">{{ r.frase_regalo }}</p>
       {% if m.acertantes %}
+      <p class="animar">Te {{ "pilló" if m.acertantes|length == 1 else "pillaron" }}:</p>
       <ul class="chips animar">{% for n in m.acertantes %}<li class="terminado">{{ n }}</li>{% endfor %}</ul>
       {% endif %}
       {% if m.sospechosos %}
@@ -74,7 +75,7 @@
   {% endif %}
 
   {% if r.trofeos %}
-  <section class="diapo diapo-trofeos" data-confeti>
+  <section class="diapo diapo-trofeos" id="diapo-trofeos" data-confeti>
     <div class="contenido">
       <h2 class="animar">{{ "Tu trofeo" if r.trofeos|length == 1 else "Tus trofeos" }}</h2>
       <ul class="trofeos-resumen">
@@ -92,7 +93,7 @@
   {% endif %}
 
   {% if r.hay_tombola %}
-  <section class="diapo diapo-tombola">
+  <section class="diapo diapo-tombola" id="diapo-tombola">
     <div class="contenido">
       <div class="emoji-grande animar">🎟️</div>
       {% if r.premios %}
@@ -108,7 +109,7 @@
   </section>
   {% endif %}
 
-  <section class="diapo diapo-final">
+  <section class="diapo diapo-final" id="diapo-final">
     <div class="contenido">
       <div class="emoji-grande animar">🎉</div>
       <h2 class="animar">¡Gracias por jugar, {{ r.jugador.nombre }}!</h2>
