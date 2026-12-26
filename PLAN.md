@@ -289,7 +289,7 @@ Hecho así: tarjetas a pantalla completa que se pasan deslizando (o con «Seguir
 ### Fase 7: Pulido y puesta en marcha
 - [ ] 7.1 Revisar el diseño en móvil (jugadores) y en portátil o tele (administrador y pantalla de juego)
 - [x] 7.2 Tests de extremo a extremo de una partida completa, con jugadores de móvil y de papel
-- [ ] 7.3 Instrucciones en el README: instalación, arranque, firewall, misma Wi-Fi
+- [x] 7.3 Instrucciones en el README: instalación en Ubuntu, Windows y Mac (lanzadores `arrancar.sh` y `arrancar.bat` que instalan uv solos), arranque, cortafuegos, cómo se juega y problemas frecuentes
 - [ ] 7.4 (Opcional) Exportar los resultados y hacer copia de seguridad de la BD
 - [ ] 7.5 (Opcional) `Dockerfile` y `compose.yaml`, con la carpeta `data/` como volumen y `REGALINGO_URL_PUBLICA` configurada
 - [x] 7.6 Migraciones de la base de datos con Alembic: la app las aplica al arrancar (con copia en `data/copias/` antes de migrar) y aparta las bases de datos de antes de las migraciones. Las restricciones tienen nombre fijo para que SQLite pueda recrear tablas. Cómo crear una migración: ver el README
