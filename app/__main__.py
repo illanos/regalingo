@@ -1,6 +1,7 @@
 """Arranca el servidor: ``uv run python -m app`` (o ``./arrancar.sh``)."""
 
 import argparse
+import sys
 
 import uvicorn
 
@@ -27,12 +28,14 @@ def main() -> None:
     ip = detectar_ip_local()
     if not ajustes.url_publica and ip is None:
         lineas.append("  ! No se ha detectado ninguna red: conecta el portátil a la Wi-Fi.")
-    if ip and not ajustes.url_publica:
+    if ip and not ajustes.url_publica and sys.platform.startswith("linux"):
         red = ".".join(ip.split(".")[:3]) + ".0/24"
         lineas += [
             "  Si los móviles no conectan, abre el puerto en el cortafuegos:",
             f"    sudo ufw allow from {red} to any port {ajustes.puerto} proto tcp",
         ]
+    elif ip and not ajustes.url_publica:
+        lineas.append("  Si los móviles no conectan, permite a Python en el cortafuegos (ver el README).")
     lineas += [
         "  Para pararlo: Ctrl+C",
         "",
