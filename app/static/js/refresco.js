@@ -59,3 +59,23 @@ document.addEventListener("submit", (evento) => {
   const mensaje = boton?.dataset.confirmar ?? evento.target.dataset.confirmar;
   if (mensaje && !confirm(mensaje)) evento.preventDefault();
 });
+
+// Botón para elegir fotos (label.elegir-archivo): muestra qué se ha elegido y,
+// si es una sola foto y hay sitio para ello, una vista previa.
+document.addEventListener("change", (evento) => {
+  const campo = evento.target;
+  const caja = campo.closest && campo.closest(".elegir-archivo");
+  if (!caja || campo.type !== "file") return;
+  const nombre = caja.querySelector(".nombre-archivo");
+  const previa = caja.querySelector(".vista-previa");
+  const n = campo.files.length;
+  if (nombre) {
+    if (!nombre.dataset.inicial) nombre.dataset.inicial = nombre.textContent;
+    nombre.textContent = n === 0 ? nombre.dataset.inicial : n === 1 ? campo.files[0].name : `${n} fotos elegidas`;
+  }
+  if (previa) {
+    if (previa.src) URL.revokeObjectURL(previa.src);
+    previa.hidden = n !== 1;
+    if (n === 1) previa.src = URL.createObjectURL(campo.files[0]);
+  }
+});

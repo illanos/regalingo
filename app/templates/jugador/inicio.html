@@ -22,8 +22,12 @@
       {% endif %}
       <p>Tu regalo está añadido. Nadie sabrá que es tuyo hasta la revelación.</p>
       <form method="post" action="/r/{{ regalingo.codigo }}/mi-regalo" enctype="multipart/form-data">
-        <label>{% if mi_regalo.foto %}Cambiar la foto{% else %}Añadir una foto{% endif %}
-          <input type="file" name="foto" accept="image/*" required></label>
+        <label class="elegir-archivo">
+          <input type="file" name="foto" accept="image/*" required>
+          <span class="boton-archivo">📷 {% if mi_regalo.foto %}Cambiar la foto{% else %}Añadir una foto{% endif %}</span>
+          <span class="nombre-archivo">Ninguna foto elegida</span>
+          <img class="vista-previa" alt="Foto elegida" hidden>
+        </label>
         <button type="submit" class="secondary">Guardar foto</button>
       </form>
       <form method="post" action="/r/{{ regalingo.codigo }}/mi-regalo/borrar">
@@ -34,8 +38,12 @@
       <p>Puedes añadir tu regalo de forma anónima: nadie sabrá que lo has añadido tú.
         Si no, lo añadirá el administrador.</p>
       <form method="post" action="/r/{{ regalingo.codigo }}/mi-regalo" enctype="multipart/form-data">
-        <label>Foto de tu regalo
-          <input type="file" name="foto" accept="image/*" required></label>
+        <label class="elegir-archivo">
+          <input type="file" name="foto" accept="image/*" required>
+          <span class="boton-archivo">📷 Elegir la foto de tu regalo</span>
+          <span class="nombre-archivo">Ninguna foto elegida</span>
+          <img class="vista-previa" alt="Foto elegida" hidden>
+        </label>
         <button type="submit">Añadir con foto</button>
       </form>
       <form method="post" action="/r/{{ regalingo.codigo }}/mi-regalo">
@@ -45,7 +53,7 @@
   </article>
 
   <article>
-    <header><strong>{{ n_jugadores }} jugadores · {{ n_regalos }} regalos</strong></header>
+    <header><strong>{{ n_jugadores|cuantos("jugador") }} · {{ n_regalos|cuantos("regalo") }}</strong></header>
     <ul class="chips">
       {% for j in jugadores %}<li>{{ j.nombre }}</li>{% endfor %}
     </ul>
@@ -104,13 +112,23 @@
     {% endif %}
   </article>
   {% elif podio is defined %}
-  <article>
+  <article{% if not podio.completo %} class="espera-podio"{% endif %}>
     {% if podio.completo %}
     <header><strong>Tu resultado</strong></header>
-    <p class="resultado">{{ mi_fila.puesto }}.º puesto · {{ mi_fila.puntos }} puntos</p>
-    <p><small>{{ mi_fila.aciertos }} aciertos{% if mi_fila.puntos_dueno %} y {{ mi_fila.puntos_dueno }} puntos por tu regalo{% endif %}</small></p>
+    <p class="resultado">{{ mi_fila.puesto }}.º puesto · {{ mi_fila.puntos|cuantos("punto") }}</p>
+    <p><small>{{ mi_fila.aciertos|cuantos("acierto") }}{% if mi_fila.puntos_dueno %} y {{ mi_fila.puntos_dueno|cuantos("punto") }} por tu regalo{% endif %}</small></p>
     {% else %}
-    <p>🏆 Mira la pantalla: ¡entrega de premios!</p>
+    {% if mi_fila.puesto in podio.visibles %}
+    {% set animal = animal_del_puesto(mi_fila.puesto) %}
+    <div class="emoji-grande">{{ animal.emoji }}</div>
+    <p class="resultado">¡Estás en el podio!</p>
+    <p>{{ mi_fila.puesto }}.º puesto: eres {{ animal.con_articulo }}. Mira la pantalla para ver al resto.</p>
+    {% else %}
+    <div class="emoji-grande">🏆</div>
+    <p class="resultado">¡Entrega de premios!</p>
+    <p>Mira la pantalla: el podio se descubre del último puesto al primero{% if podio.visibles %} (van {{ podio.visibles|length }} de {{ podio.puestos|length }}){% endif %}.
+      Cuando termine, aquí verás tu resultado.</p>
+    {% endif %}
     {% endif %}
   </article>
   {% if en_tombola or (tombola and regalingo.estado == "finalizado") %}

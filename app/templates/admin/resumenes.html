@@ -19,7 +19,7 @@
     <div class="cabecera">
       <span class="animal" title="{{ r.animal.nombre }}">{{ r.animal.emoji }}</span>
       <span><strong>{{ r.jugador.nombre }}</strong>{% if r.jugador.tipo == "papel" %} 📝{% endif %}<br>
-        <small>{{ r.fila.puesto }}.º · {{ r.fila.puntos }} puntos · {{ r.aciertos }} de {{ r.adivinanzas|length }} aciertos</small></span>
+        <small>{{ r.fila.puesto }}.º · {{ r.fila.puntos|cuantos("punto") }} · {{ r.aciertos }} de {{ r.adivinanzas|length }} aciertos</small></span>
     </div>
     <p class="trofeos-mini">
       {% for tipo, detalle in r.trofeos %}<span title="{{ tipo.titulo }}: {{ detalle }}">{{ tipo.emoji }}</span>{% endfor %}

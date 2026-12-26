@@ -1,3 +1,26 @@
+/* Colores propios de Regalingo. Pico cambia solo a modo oscuro si el móvil o el
+   portátil lo usan, así que los resaltados también tienen su versión oscura. */
+:root {
+  --rg-oro-fondo: #fff4c2;
+  --rg-oro-suave: #fff7d6;
+  --rg-oro-texto: #3d2c00;
+  --rg-oro-texto-suave: #6b5200;
+  --rg-rosa-fondo: #ffe3ec;
+  --rg-rosa-texto: #4a1022;
+  --rg-aviso: #b7791f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rg-oro-fondo: #4a3b0c;
+    --rg-oro-suave: #3a2f10;
+    --rg-oro-texto: #ffe9a8;
+    --rg-oro-texto-suave: #e6c875;
+    --rg-rosa-fondo: #4f1a31;
+    --rg-rosa-texto: #ffd9e6;
+    --rg-aviso: #f0b552;
+  }
+}
+
 /* Estilos propios de Regalingo, por encima de Pico.css */
 
 .url-publica {
@@ -16,7 +39,7 @@
 }
 
 .aviso {
-  color: #b7791f;
+  color: var(--rg-aviso);
 }
 
 /* Fases de la partida en el panel del administrador */
@@ -52,6 +75,25 @@
 }
 .pantalla h1 {
   font-size: 3.5rem;
+}
+/* La fase, como etiqueta junto al título (y no en letra pequeña debajo). */
+.pantalla #vivo > hgroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+.pantalla #vivo > hgroup h1 {
+  margin: 0;
+}
+.pantalla #vivo > hgroup p {
+  margin: 0;
+  padding: 0.25em 0.9em;
+  border-radius: 999px;
+  background: var(--pico-primary-background);
+  color: var(--pico-primary-inverse);
+  font-size: 1.5rem;
+  font-weight: 600;
 }
 .pantalla .grande {
   font-size: 2.5rem;
@@ -392,7 +434,8 @@ div.foto-revelacion {
   color: var(--pico-muted-color);
 }
 .podio .puesto-1 {
-  background: #fff4c2;
+  background: var(--rg-oro-fondo);
+  color: var(--rg-oro-texto);
 }
 .podio .puesto-1 .nombre {
   font-size: 1.6rem;
@@ -530,8 +573,8 @@ article .foto-revelacion {
   text-align: center;
   padding: 0.75rem;
   border-radius: var(--pico-border-radius);
-  background: #fff7d6;
-  color: #3d2c00;
+  background: var(--rg-oro-suave);
+  color: var(--rg-oro-texto);
 }
 .vitrina .emoji {
   font-size: 2.5rem;
@@ -561,11 +604,11 @@ article .foto-revelacion {
   padding: 0.5rem 0.75rem;
   margin-bottom: 0.5rem;
   border-radius: var(--pico-border-radius);
-  background: #fff7d6;
-  color: #3d2c00;
+  background: var(--rg-oro-suave);
+  color: var(--rg-oro-texto);
 }
 .mis-trofeos li small {
-  color: #6b5200;
+  color: var(--rg-oro-texto-suave);
 }
 .mis-trofeos .nuevo {
   animation: trofeo-entra 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
@@ -589,7 +632,8 @@ article .foto-revelacion {
   opacity: 0.55;
 }
 .tabla-tombola .actual td {
-  background: #fff4c2;
+  background: var(--rg-oro-fondo);
+  color: var(--rg-oro-texto);
   font-weight: bold;
 }
 .turno-tombola {
@@ -625,9 +669,21 @@ article .foto-revelacion {
   font-size: 1.2rem;
 }
 .mi-tombola.te-toca {
-  background: #ffe3ec;
+  background: var(--rg-rosa-fondo);
+  color: var(--rg-rosa-texto);
   box-shadow: 0 0 0 3px #e0457b;
   animation: trofeo-entra 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+/* Pico pone color propio a p, strong y small: aquí deben heredar el del resaltado. */
+.mi-tombola.te-toca p,
+.mi-tombola.te-toca strong,
+.mi-tombola.te-toca small,
+.podio .puesto-1 :is(p, strong, span, .nombre, .puntos),
+.tabla-tombola .actual td :is(strong, small) {
+  color: inherit;
+}
+.podio .puesto-1 small {
+  color: var(--rg-oro-texto-suave);
 }
 @media (prefers-reduced-motion: reduce) {
   .turno-tombola,
@@ -1001,12 +1057,14 @@ body.resumen main.container {
   flex-wrap: wrap;
 }
 .ficha-mini .acciones > * {
-  flex: 1;
+  flex: 1 1 auto;
   margin: 0;
 }
-.ficha-mini .acciones form button {
+.ficha-mini .acciones :is(a, button) {
   width: 100%;
   margin: 0;
+  padding-inline: 0.75rem;
+  white-space: nowrap;
 }
 .controles-pase .grid form button {
   width: 100%;
@@ -1112,4 +1170,62 @@ body.resumen main.container {
 }
 .enlace-acceso {
   word-break: break-all;
+}
+
+/* Botón para elegir fotos: el campo de fichero queda oculto tras un botón propio. */
+.elegir-archivo {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: var(--pico-spacing);
+  cursor: pointer;
+}
+.elegir-archivo input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.boton-archivo {
+  display: inline-block;
+  padding: var(--pico-form-element-spacing-vertical) var(--pico-form-element-spacing-horizontal);
+  border: var(--pico-border-width) solid var(--pico-primary-border);
+  border-radius: var(--pico-border-radius);
+  color: var(--pico-primary);
+  font-weight: 600;
+}
+.elegir-archivo:hover .boton-archivo,
+.elegir-archivo:focus-within .boton-archivo {
+  background: var(--pico-primary-focus);
+}
+.elegir-archivo:focus-within .boton-archivo {
+  outline: 2px solid var(--pico-primary);
+  outline-offset: 2px;
+}
+.nombre-archivo {
+  color: var(--pico-muted-color);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.vista-previa {
+  flex-basis: 100%;
+  max-height: 12rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: var(--pico-border-radius);
+}
+
+/* Móvil mientras se descubre el podio en la pantalla */
+.espera-podio {
+  text-align: center;
+}
+.espera-podio .emoji-grande {
+  font-size: 4rem;
+  line-height: 1.2;
 }

@@ -4,7 +4,7 @@
   <div class="ficha-quien">
     <div class="animal-grande" title="{{ r.animal.nombre }}">{{ r.animal.emoji }}</div>
     <div class="nombre">{{ r.jugador.nombre }}</div>
-    <p class="puesto">{{ r.fila.puesto }}.º · {{ r.fila.puntos }} puntos</p>
+    <p class="puesto">{{ r.fila.puesto }}.º · {{ r.fila.puntos|cuantos("punto") }}</p>
     <p>¡{{ r.animal.con_articulo|capitalize }}!</p>
   </div>
   <div class="ficha-datos">

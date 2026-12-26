@@ -111,7 +111,7 @@ def test_el_jugador_no_ve_quien_ha_anadido_los_regalos(app, movil, nuevo):
         unirse(otro, r, "Bea")
         otro.post(f"/r/{r.codigo}/mi-regalo")
     pagina = movil.get(f"/r/{r.codigo}").text
-    assert "2 jugadores · 1 regalos" in pagina
+    assert "2 jugadores · 1 regalo" in pagina
     assert "Tu regalo está añadido" not in pagina
 
 
@@ -196,3 +196,10 @@ def test_los_avisos_puntuales_se_pueden_quitar_al_cambiar_la_partida(movil, nuev
     pagina = movil.get(f"/r/{r.codigo}", params={"aviso": "¡Has votado todos los regalos!"}).text
     assert 'data-aviso>¡Has votado todos los regalos!</p>' in pagina
     assert "quitarAvisos" in movil.get("/static/js/refresco.js").text
+
+
+def test_singular_y_plural():
+    from app.web import cuantos
+
+    assert [cuantos(0, "punto"), cuantos(1, "punto"), cuantos(2, "punto")] == ["0 puntos", "1 punto", "2 puntos"]
+    assert [cuantos(1, "jugador"), cuantos(3, "jugador")] == ["1 jugador", "3 jugadores"]

@@ -99,8 +99,11 @@
       {% if inscripcion %}
       <footer>
         <form method="post" action="/admin/{{ regalingo.admin_token }}/regalos" enctype="multipart/form-data">
-          <label><small>Fotos de regalos (puedes elegir varias)</small>
-            <input type="file" name="fotos" accept="image/*" multiple></label>
+          <label class="elegir-archivo">
+            <input type="file" name="fotos" accept="image/*" multiple>
+            <span class="boton-archivo">📷 Elegir fotos de regalos</span>
+            <span class="nombre-archivo">Puedes elegir varias a la vez</span>
+          </label>
           <label><small>Regalos sin foto</small>
             <input type="number" name="sin_foto" min="0" value="0"></label>
           <button type="submit">Añadir regalos</button>
@@ -243,7 +246,7 @@
 
   {% if tombola %}
   <article class="bloque-tombola">
-    <header><strong>Tómbola</strong> · {{ tombola.total_premios }} premios ·
+    <header><strong>Tómbola</strong> · {{ tombola.total_premios|cuantos("premio") }} ·
       {% if en_tombola %}ronda {{ tombola.ronda_actual }} de {{ tombola.n_rondas }} · {% endif %}quedan {{ tombola.quedan }} en la bolsa</header>
     {% if regalingo.estado == "premios" %}
       {% if en_tombola and tombola.actual %}
