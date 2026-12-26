@@ -100,23 +100,23 @@ def test_partida_completa(app, cliente, nuevo, sesion):
             assert "Tus trofeos" in mio
             assert mio.count('<span class="emoji">') >= 1, nombre
 
-        # --- Tómbola: 10 premios. La pantalla llama a cada uno y el administrador marca que ha terminado.
+        # --- Tómbola: 10 premios, por rondas (un premio por turno). El administrador marca cada premio sacado.
         assert 'class="trofeo"' in moviles["Bea"].get(f"/pantalla/{r.codigo}").text  # el último trofeo, en grande
         cliente.post(f"{admin}/tombola/empezar")
         assert "Turno de <strong>Ana</strong>" in cliente.get(admin).text
-        vistos, total = [], 0
-        while "ya l" in (panel := cliente.get(admin).text):
+        vistos = []
+        while "ha sacado un premio</button>" in (panel := cliente.get(admin).text):
             pantalla = moviles["Bea"].get(f"/pantalla/{r.codigo}").text
             nombre = pantalla.split('<div class="nombre">')[1].split("<")[0]
             vistos.append(nombre)
-            total += int(pantalla.split('<span class="numero">')[1].split("<")[0])
             if nombre in moviles:
                 assert "¡Te toca!" in moviles[nombre].get(f"/r/{r.codigo}").text
-            cliente.post(f"{admin}/tombola/recogido")
-        assert vistos == ["Ana", "Carlos", "Bea", "Dani"]  # por clasificación; empatados, por orden alfabético
-        assert total == 10
+            cliente.post(f"{admin}/tombola/sacado")
+        assert len(vistos) == 10
+        # Primera ronda: todos, por clasificación (empatados, por orden alfabético).
+        assert vistos[:4] == ["Ana", "Carlos", "Bea", "Dani"]
         assert "Todos los premios repartidos" in moviles["Bea"].get(f"/pantalla/{r.codigo}").text
-        assert "Ya has sacado" in moviles["Dani"].get(f"/r/{r.codigo}").text
+        assert "Ya tienes tus" in moviles["Dani"].get(f"/r/{r.codigo}").text
 
         cliente.post(f"{admin}/avanzar")
         sesion.refresh(r)

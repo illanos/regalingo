@@ -46,26 +46,26 @@
     {% endif %}
     <p class="progreso-revelacion">{{ n_revelados }} de {{ n_regalos }} regalos revelados</p>
   {% elif regalingo.estado == "premios" and en_tombola %}
-    <p class="grande">🎟️ Tómbola</p>
     {% if tombola.actual %}
     {% set t = tombola.actual %}
-    <div class="turno-tombola" id="turno-{{ t.jugador_id }}">
+    <p class="grande">🎟️ Tómbola · ronda {{ tombola.ronda_actual }} de {{ tombola.n_rondas }}</p>
+    <div class="turno-tombola" id="turno-{{ t.jugador_id }}-{{ t.sacados }}">
       <div class="nombre">{{ t.nombre }}</div>
-      <div class="cuantos"><span class="numero">{{ t.total }}</span> {{ "premio" if t.total == 1 else "premios" }}</div>
-      <p>¡Ve a la bolsa y saca {{ "tu premio" if t.total == 1 else "tus premios" }}!</p>
-      <small>{% set de = "sus" %}{% include "parciales/desglose_premios.html" %}</small>
+      <p>¡Saca un premio de la bolsa!</p>
+      <div class="cuantos">premio <span class="numero">{{ t.sacados + 1 }}</span> de {{ t.total }}</div>
     </div>
-    {% if tombola.siguientes() %}
-    <p class="progreso-revelacion centrado">Después:</p>
-    <ul class="trofeos-anteriores">
-      {% for s in tombola.siguientes()[:8] %}<li>{{ s.nombre }} · <strong>{{ s.total }}</strong></li>{% endfor %}
-    </ul>
+    {% if tombola.en_esta_ronda() %}
+    <p class="progreso-revelacion centrado">Después, en esta ronda:</p>
+    <ul class="trofeos-anteriores">{% for s in tombola.en_esta_ronda()[:10] %}<li>{{ s.nombre }}</li>{% endfor %}</ul>
+    {% elif tombola.siguiente_ronda() %}
+    <p class="progreso-revelacion centrado">Siguiente ronda:</p>
+    <ul class="trofeos-anteriores">{% for s in tombola.siguiente_ronda()[:10] %}<li>{{ s.nombre }}</li>{% endfor %}</ul>
     {% endif %}
+    <p class="progreso-revelacion centrado">Quedan {{ tombola.quedan }} {{ "premio" if tombola.quedan == 1 else "premios" }} en la bolsa</p>
     {% else %}
     <p class="grande">🎉 ¡Todos los premios repartidos!</p>
     {% include "parciales/podio.html" %}
     {% endif %}
-    <p class="progreso-revelacion">{{ tombola.recogidos }} de {{ tombola.turnos|length }} jugadores han sacado sus premios</p>
   {% elif regalingo.estado == "premios" and trofeos.ultima %}
     <p class="grande">🏅 Trofeos especiales</p>
     {% set entrega = trofeos.ultima %}

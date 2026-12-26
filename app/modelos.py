@@ -136,4 +136,4 @@ class Reparto(SQLModel, table=True):
     premios_podio: int = Field(default=0, ge=0)
     premios_trofeos: int = Field(default=0, ge=0)
     orden: int = 0  # turno en la tómbola
-    recogido: bool = False  # ya ha sacado sus premios de la bolsa
+    sacados: int = Field(default=0, ge=0)  # premios que ya ha sacado de la bolsa

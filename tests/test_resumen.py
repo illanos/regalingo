@@ -6,7 +6,7 @@ from sqlmodel import Session
 from app.bd import crear_motor, crear_tablas
 from app.partida import avanzar
 from app.resumen import resumen_jugador
-from app.tombola import empezar_tombola, marcar_recogido, tombola
+from app.tombola import empezar_tombola, marcar_sacado, tombola
 from tests.test_tombola import preparar, terminar_ceremonia
 
 
@@ -26,7 +26,7 @@ def terminada(sesion, ajustes):
     terminar_ceremonia(sesion, r)
     empezar_tombola(sesion, r)
     while not tombola(sesion, r).completa:
-        marcar_recogido(sesion, r)
+        marcar_sacado(sesion, r)
     avanzar(sesion, r)
     return r, dict(zip(["Ana", "Bea", "Carlos", "Dani"], js, strict=True))
 

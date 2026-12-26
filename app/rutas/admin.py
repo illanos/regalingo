@@ -41,7 +41,7 @@ from app.votacion import (
     votos_de,
 )
 from app.resumen import resumen_jugador
-from app.tombola import empezar_tombola, marcar_recogido
+from app.tombola import deshacer_sacado, empezar_tombola, marcar_sacado
 from app.trofeos import entregar_siguiente_trofeo
 from app.web import AjustesApp, RegalingoAdmin, Sesion, leer_fotos, plantillas, url_jugadores
 
@@ -348,10 +348,19 @@ def empezar_la_tombola(request: Request, sesion: Sesion, ajustes: AjustesApp, re
     return _volver(regalingo)
 
 
-@router.post("/tombola/recogido")
-def premios_recogidos(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: RegalingoAdmin):
+@router.post("/tombola/sacado")
+def premio_sacado(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: RegalingoAdmin):
     try:
-        marcar_recogido(sesion, regalingo)
+        marcar_sacado(sesion, regalingo)
+    except ErrorPartida as e:
+        return _panel(request, sesion, ajustes, regalingo, error=str(e))
+    return _volver(regalingo)
+
+
+@router.post("/tombola/deshacer")
+def deshacer_premio(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: RegalingoAdmin):
+    try:
+        deshacer_sacado(sesion, regalingo)
     except ErrorPartida as e:
         return _panel(request, sesion, ajustes, regalingo, error=str(e))
     return _volver(regalingo)

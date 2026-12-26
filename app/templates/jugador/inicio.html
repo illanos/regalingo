@@ -115,21 +115,22 @@
   </article>
   {% if en_tombola or (tombola and regalingo.estado == "finalizado") %}
   {% set t = tombola.de_jugador(jugador.id) %}
-  {% set te_toca = t and regalingo.estado == "premios" and t == tombola.actual %}
+  {% set te_toca = t and regalingo.estado == "premios" and tombola.actual and t.jugador_id == tombola.actual.jugador_id %}
   <article class="mi-tombola{% if te_toca %} te-toca{% endif %}">
     <header><strong>🎟️ Tómbola</strong></header>
     {% if not t %}
     <p>Esta vez no te ha tocado ningún premio de la tómbola.</p>
-    {% elif t.recogido %}
-    <p>✓ Ya has sacado {{ "tu premio" if t.total == 1 else "tus " ~ t.total ~ " premios" }}. ¡Que lo disfrutes!</p>
+    {% elif t.completo %}
+    <p>✓ Ya tienes {{ "tu premio" if t.total == 1 else "tus " ~ t.total ~ " premios" }}. ¡Que los disfrutes!</p>
     {% elif te_toca %}
     <p class="resultado">¡Te toca!</p>
-    <p>Ve a la bolsa y saca <strong>{{ t.total }} {{ "premio" if t.total == 1 else "premios" }}</strong>.</p>
+    <p>Ve a la bolsa y saca un premio: el {{ t.sacados + 1 }}.º de {{ t.total }}.</p>
     {% else %}
     <p class="resultado">Te {{ "toca 1 premio" if t.total == 1 else "tocan " ~ t.total ~ " premios" }}</p>
     {% set n = tombola.antes_que(jugador.id) %}
     <p><small>{% set de = "tus" %}{% include "parciales/desglose_premios.html" %}.
-      {% if regalingo.estado == "premios" %}Antes que tú {{ "va 1 persona" if n == 1 else "van " ~ n ~ " personas" }}.{% endif %}</small></p>
+      {% if t.sacados %}Llevas {{ t.sacados }}.{% endif %}
+      {% if regalingo.estado == "premios" %}Te toca dentro de {{ "1 turno" if n == 1 else n ~ " turnos" }}.{% endif %}</small></p>
     {% endif %}
   </article>
   {% endif %}
