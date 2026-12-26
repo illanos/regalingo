@@ -47,6 +47,10 @@ Cuando termine la partida, puedes volver a cerrarlo:
 sudo ufw delete allow from 192.168.1.0/24 to any port 8000 proto tcp
 ```
 
+### Si un jugador pierde el acceso
+
+Cada móvil recuerda a su jugador con una cookie. Si alguien cambia de móvil o de navegador, o borra las cookies, el administrador le da su **QR de acceso** desde el panel: en «Editar» junto a su nombre, o en «Enlaces y ajustes» en cualquier fase. El QR sirve una sola vez, y el navegador que tenía antes deja de tener acceso.
+
 La configuración se puede cambiar con un fichero `.env` (ver [.env.example](.env.example)). Las partidas y las fotos se guardan en la carpeta `data/`.
 
 Al actualizar Regalingo no hace falta borrar `data/`: al arrancar, la app pone la base de datos al día ella sola y antes guarda una copia en `data/copias/`. Si encuentra una base de datos de una versión anterior a las migraciones, la aparta como `data/regalingo-antigua-<fecha>.db` y empieza una nueva.
