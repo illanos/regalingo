@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 from sqlmodel import Session, select
 
+from app.animales import Animal, animal_del_puesto
 from app.modelos import Jugador, Regalingo, Regalo, Voto
 from app.partida import jugadores, regalos
 from app.puntuacion import Fila
@@ -59,8 +60,8 @@ class Resumen:
         return self.fila.puesto <= self.top_n
 
     @property
-    def medalla(self) -> str:
-        return {1: "🥇", 2: "🥈", 3: "🥉"}.get(self.fila.puesto, "🎖️" if self.en_el_podio else "🎁")
+    def animal(self) -> Animal:
+        return animal_del_puesto(self.fila.puesto)
 
     @property
     def frase_puesto(self) -> str:

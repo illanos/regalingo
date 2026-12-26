@@ -81,7 +81,7 @@ def test_partida_completa(app, cliente, nuevo, sesion):
             cliente.post(f"{admin}/podio/siguiente")
         pantalla = moviles["Bea"].get(f"/pantalla/{r.codigo}").text
         podio = pantalla[pantalla.index('class="podio"') : pantalla.index("</ol>")]
-        assert podio.count("🥇") == 2  # Ana y Carlos empatan en el primer puesto
+        assert podio.count("🐘") == 2  # Ana y Carlos empatan en el primer puesto: los dos, elefante
         assert "1.º puesto · 10 puntos" in moviles["Ana"].get(f"/r/{r.codigo}").text
         assert "3.º puesto · 6 puntos" in moviles["Bea"].get(f"/r/{r.codigo}").text
         assert "4.º puesto · 2 puntos" in moviles["Dani"].get(f"/r/{r.codigo}").text

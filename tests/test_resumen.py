@@ -39,7 +39,7 @@ def test_resumen_de_quien_lo_acierta_todo(sesion, terminada):
     assert res.aciertos == 3 and res.frase_aciertos.startswith("¡Pleno!")
     assert all(a.acierto and a.votado == a.dueno for a in res.adivinanzas)
     assert res.frase_puesto == "¡Has ganado el Regalingo!"
-    assert res.medalla == "🥇"
+    assert res.animal.emoji == "🐘"
     # Su regalo lo adivinaron Bea y Carlos; Dani no votó.
     assert res.mi_regalo.acertantes == ["Bea", "Carlos"]
     assert res.mi_regalo.sospechosos == []
