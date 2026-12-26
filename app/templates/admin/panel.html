@@ -248,9 +248,9 @@
     {% if regalingo.estado == "premios" %}
       {% if en_tombola and tombola.actual %}
       {% set t = tombola.actual %}
-      <p>Turno de <strong>{{ t.nombre }}</strong>: saca su premio {{ t.sacados + 1 }} de {{ t.total }}.</p>
+      <p>Turno de <strong>{{ t.nombre }}</strong>: saca {{ "1 premio" if t.tanda == 1 else t.tanda ~ " premios" }}{% if t.n_tandas > 1 %} (tanda {{ t.tandas_sacadas + 1 }} de {{ t.n_tandas }}){% endif %}.</p>
       <form method="post" action="/admin/{{ regalingo.admin_token }}/tombola/sacado">
-        <button type="submit">✓ {{ t.nombre }} ha sacado un premio</button>
+        <button type="submit">✓ {{ t.nombre }} ha sacado {{ "su premio" if t.tanda == 1 else "sus " ~ t.tanda ~ " premios" }}</button>
       </form>
       {% elif en_tombola %}
       <p>🎉 Ya se han repartido todos los premios.</p>
@@ -267,7 +267,7 @@
       </form>
       {% endif %}
     {% endif %}
-    <p><small>Por rondas: en cada ronda, cada jugador al que le quedan premios saca uno, por orden de clasificación.</small></p>
+    <p><small>Por rondas: los premios de cada jugador se sacan en 3 tandas como mucho (12 premios = 4 + 4 + 4). En cada ronda, cada jugador al que le quedan tandas saca una, por orden de clasificación.</small></p>
     <div class="overflow-auto">
     <table class="tabla-tombola">
       <thead><tr><th>Jugador</th><th>Podio</th><th>Trofeos</th><th>Total</th><th>Sacados</th></tr></thead>

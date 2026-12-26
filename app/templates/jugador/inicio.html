@@ -124,7 +124,7 @@
     <p>✓ Ya tienes {{ "tu premio" if t.total == 1 else "tus " ~ t.total ~ " premios" }}. ¡Que los disfrutes!</p>
     {% elif te_toca %}
     <p class="resultado">¡Te toca!</p>
-    <p>Ve a la bolsa y saca un premio: el {{ t.sacados + 1 }}.º de {{ t.total }}.</p>
+    <p>Ve a la bolsa y saca {{ "un premio" if t.tanda == 1 else t.tanda ~ " premios" }}{% if t.n_tandas > 1 %} (tanda {{ t.tandas_sacadas + 1 }} de {{ t.n_tandas }}){% endif %}.</p>
     {% else %}
     <p class="resultado">Te {{ "toca 1 premio" if t.total == 1 else "tocan " ~ t.total ~ " premios" }}</p>
     {% set n = tombola.antes_que(jugador.id) %}

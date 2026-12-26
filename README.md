@@ -124,7 +124,7 @@ La ceremonia va en este orden, y el administrador avanza paso a paso:
 
 1. **El podio**, del último al primero. Cada puesto es un animal, del más grande al más pequeño: 🐘 🦒 🦏…
 2. **Los trofeos**: títulos divertidos que salen de los votos, como 🦅 *Ojo de halcón* o 🎩 *Maestro del disfraz*. Todo el mundo se lleva al menos uno, y como mucho 3.
-3. **La tómbola**: los premios van a una bolsa. Por rondas, cada jugador al que le quedan premios saca uno, por orden de clasificación.
+3. **La tómbola**: los premios van a una bolsa. Cada jugador saca los suyos en 3 tandas como mucho (con 12 premios, 4 cada vez). En cada ronda, todos los que tienen tandas pendientes sacan una, por orden de clasificación.
 
 ### 5. Final
 

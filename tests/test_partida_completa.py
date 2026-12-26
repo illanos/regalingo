@@ -100,19 +100,19 @@ def test_partida_completa(app, cliente, nuevo, sesion):
             assert "Tus trofeos" in mio
             assert mio.count('<span class="emoji">') >= 1, nombre
 
-        # --- Tómbola: 10 premios, por rondas (un premio por turno). El administrador marca cada premio sacado.
+        # --- Tómbola: 10 premios, por rondas y en 3 tandas como mucho. El administrador marca cada tanda sacada.
         assert 'class="trofeo"' in moviles["Bea"].get(f"/pantalla/{r.codigo}").text  # el último trofeo, en grande
         cliente.post(f"{admin}/tombola/empezar")
         assert "Turno de <strong>Ana</strong>" in cliente.get(admin).text
         vistos = []
-        while "ha sacado un premio</button>" in (panel := cliente.get(admin).text):
+        while "/tombola/sacado" in (panel := cliente.get(admin).text):
             pantalla = moviles["Bea"].get(f"/pantalla/{r.codigo}").text
             nombre = pantalla.split('<div class="nombre">')[1].split("<")[0]
             vistos.append(nombre)
             if nombre in moviles:
                 assert "¡Te toca!" in moviles[nombre].get(f"/r/{r.codigo}").text
             cliente.post(f"{admin}/tombola/sacado")
-        assert len(vistos) == 10
+        assert all(vistos.count(n) <= 3 for n in vistos)  # nadie sale más de 3 veces
         # Primera ronda: todos, por clasificación (empatados, por orden alfabético).
         assert vistos[:4] == ["Ana", "Carlos", "Bea", "Dani"]
         assert "Todos los premios repartidos" in moviles["Bea"].get(f"/pantalla/{r.codigo}").text
