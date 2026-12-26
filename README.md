@@ -49,12 +49,27 @@ sudo ufw delete allow from 192.168.1.0/24 to any port 8000 proto tcp
 
 La configuración se puede cambiar con un fichero `.env` (ver [.env.example](.env.example)). Las partidas y las fotos se guardan en la carpeta `data/`.
 
+Al actualizar Regalingo no hace falta borrar `data/`: al arrancar, la app pone la base de datos al día ella sola y antes guarda una copia en `data/copias/`. Si encuentra una base de datos de una versión anterior a las migraciones, la aparta como `data/regalingo-antigua-<fecha>.db` y empieza una nueva.
+
 ## Desarrollo
 
 ```bash
 uv run pytest                    # tests
 uv run python -m app --recarga   # servidor que se reinicia al cambiar el código
 ```
+
+### Cambiar las tablas de la base de datos
+
+Los cambios de la base de datos se guardan como migraciones de [Alembic](https://alembic.sqlalchemy.org/) en [migraciones/versions/](migraciones/versions/). Si cambias un modelo de [app/modelos.py](app/modelos.py):
+
+1. Genera la migración (compara los modelos con una base de datos al día):
+   ```bash
+   uv run alembic revision --autogenerate -m "Qué cambia"
+   ```
+2. Revísala. Alembic no detecta los índices con expresiones (como `lower(nombre)`) ni los cambios de nombre de columnas o tablas: esos van a mano. Si añades una columna obligatoria a una tabla con datos, dale un `server_default`.
+3. Pruébala con `uv run pytest`: `tests/test_migraciones.py` falla si los modelos y las migraciones no coinciden.
+
+La app aplica las migraciones pendientes al arrancar. A mano: `uv run alembic upgrade head`; para ver en qué versión está la base de datos, `uv run alembic current`.
 
 El plan de desarrollo está en [PLAN.md](PLAN.md).
 
