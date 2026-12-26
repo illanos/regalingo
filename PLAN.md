@@ -287,7 +287,7 @@ Hecho así: tarjetas a pantalla completa que se pasan deslizando (o con «Seguir
 - [x] 6.11 Resumen de los jugadores en papel, en la pantalla de juego o en el portátil
 
 ### Fase 7: Pulido y puesta en marcha
-- [ ] 7.1 Revisar el diseño en móvil (jugadores) y en portátil o tele (administrador y pantalla de juego)
+- [x] 7.1 Revisar el diseño en móvil (jugadores) y en portátil o tele (administrador y pantalla de juego), también en modo oscuro: colores propios con versión oscura, singular y plural («1 punto»), botón propio para elegir fotos con vista previa, espera del podio en el móvil y fase como etiqueta en la pantalla de juego
 - [x] 7.2 Tests de extremo a extremo de una partida completa, con jugadores de móvil y de papel
 - [x] 7.3 Instrucciones en el README: instalación en Ubuntu, Windows y Mac (lanzadores `arrancar.sh` y `arrancar.bat` que instalan uv solos), arranque, cortafuegos, cómo se juega y problemas frecuentes
 - [ ] 7.4 (Opcional) Exportar los resultados y hacer copia de seguridad de la BD
