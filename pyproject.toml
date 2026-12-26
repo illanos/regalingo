@@ -1,6 +1,6 @@
 [project]
 name = "regalingo"
-version = "0.1.0"
+version = "0.2.0"
 description = "App web para organizar partidas de Regalingo en una red local"
 readme = "README.md"
 requires-python = ">=3.14"
