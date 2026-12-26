@@ -1,8 +1,9 @@
 """Tómbola: reparto de los premios físicos y turnos para sacarlos de la bolsa.
 
-Se saca por rondas: en cada ronda, cada jugador al que aún le quedan premios
-saca uno, por orden de clasificación. Así nadie espera mucho y quien tiene
-más premios sigue sacando al final.
+Se saca por rondas: los premios de cada jugador se dividen en tandas (como
+mucho 3, para que la entrega no se haga larga: 12 premios = 4 + 4 + 4) y en
+cada ronda, cada jugador al que aún le quedan tandas saca una, por orden de
+clasificación. Así nadie espera mucho y la tómbola dura como mucho 3 rondas.
 
 Reglas (con X premios, J jugadores y T trofeos; cada trofeo de cada jugador
 cuenta como uno, así que un trofeo compartido da premios a cada ganador):
@@ -23,6 +24,19 @@ La primera parte del módulo no sabe nada de la base de datos.
 import random
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+
+
+MAX_TANDAS = 3
+
+
+def tandas(n_premios: int, maximo: int = MAX_TANDAS) -> list[int]:
+    """Divide los premios de un jugador en tandas lo más iguales posible, las grandes
+    primero: 12 → [4, 4, 4], 10 → [4, 3, 3], 2 → [1, 1]."""
+    n = min(maximo, n_premios)
+    if n <= 0:
+        return []
+    base, sobra = divmod(n_premios, n)
+    return [base + 1 if i < sobra else base for i in range(n)]
 
 
 @dataclass(frozen=True)
@@ -146,7 +160,10 @@ def calcular_reparto(sesion: Session, regalingo: Regalingo) -> None:
 
 @dataclass
 class Turno:
-    """Lo que le toca a un jugador en la tómbola y cuántos premios lleva sacados."""
+    """Lo que le toca a un jugador en la tómbola y cuántos premios lleva sacados.
+
+    Los premios se sacan por tandas (ver `tandas`). `sacados` cuenta premios, no tandas.
+    """
 
     jugador_id: int
     nombre: str
@@ -163,18 +180,56 @@ class Turno:
     def completo(self) -> bool:
         return self.sacados >= self.total
 
+    @property
+    def tandas(self) -> list[int]:
+        return tandas(self.total)
+
+    @property
+    def n_tandas(self) -> int:
+        return len(self.tandas)
+
+    def _limites(self) -> list[int]:
+        """Premios sacados al terminar cada tanda: [4, 8, 12] para 4 + 4 + 4."""
+        limites, suma = [], 0
+        for n in self.tandas:
+            suma += n
+            limites.append(suma)
+        return limites
+
+    @property
+    def tandas_sacadas(self) -> int:
+        return sum(1 for limite in self._limites() if limite <= self.sacados)
+
+    @property
+    def tanda(self) -> int:
+        """Cuántos premios saca en su siguiente tanda (0 si ya los tiene todos)."""
+        limites = self._limites()
+        hechas = self.tandas_sacadas
+        return limites[hechas] - self.sacados if hechas < len(limites) else 0
+
+    @property
+    def tandas_empezadas(self) -> int:
+        """Tandas de las que ya ha sacado algo (cuenta una a medias, de antes de las tandas)."""
+        return sum(1 for limite in [0] + self._limites()[:-1] if limite < self.sacados)
+
+    @property
+    def ultima_tanda(self) -> int:
+        """Cuántos premios sacó en su última tanda (para deshacerla)."""
+        anteriores = [0] + [limite for limite in self._limites() if limite < self.sacados]
+        return self.sacados - anteriores[-1]
+
 
 @dataclass
 class Tombola:
     """La tómbola se juega por rondas: en cada ronda, cada jugador al que aún le
-    quedan premios saca uno, por orden de clasificación."""
+    quedan tandas saca una, por orden de clasificación."""
 
     turnos: list[Turno] = field(default_factory=list)
 
     def cola(self) -> list[tuple[int, Turno]]:
-        """Los premios que quedan por sacar, en orden: (ronda, jugador)."""
+        """Las tandas que quedan por sacar, en orden: (ronda, jugador)."""
         pendientes = [
-            (ronda, t) for t in self.turnos for ronda in range(t.sacados + 1, t.total + 1)
+            (ronda, t) for t in self.turnos for ronda in range(t.tandas_sacadas + 1, t.n_tandas + 1)
         ]
         return sorted(pendientes, key=lambda x: (x[0], x[1].orden))
 
@@ -190,7 +245,7 @@ class Tombola:
 
     @property
     def n_rondas(self) -> int:
-        return max((t.total for t in self.turnos), default=0)
+        return max((t.n_tandas for t in self.turnos), default=0)
 
     @property
     def completa(self) -> bool:
@@ -228,8 +283,8 @@ class Tombola:
         return 0
 
     def ultimo_sacado(self) -> Turno | None:
-        """El jugador que sacó el último premio (para poder deshacerlo)."""
-        sacados = [(ronda, t) for t in self.turnos for ronda in range(1, t.sacados + 1)]
+        """El jugador que sacó la última tanda (para poder deshacerla)."""
+        sacados = [(ronda, t) for t in self.turnos for ronda in range(1, t.tandas_empezadas + 1)]
         return max(sacados, key=lambda x: (x[0], x[1].orden))[1] if sacados else None
 
 
@@ -284,7 +339,7 @@ def _fila(sesion: Session, regalingo: Regalingo, jugador_id: int) -> Reparto:
 
 
 def marcar_sacado(sesion: Session, regalingo: Regalingo) -> None:
-    """El jugador del turno ha sacado un premio de la bolsa: pasa al siguiente turno."""
+    """El jugador del turno ha sacado su tanda de premios de la bolsa: pasa al siguiente turno."""
     from app.partida import ErrorPartida
 
     t = _exigir_tombola(sesion, regalingo)
@@ -294,13 +349,13 @@ def marcar_sacado(sesion: Session, regalingo: Regalingo) -> None:
     if actual is None:
         raise ErrorPartida("Ya se han repartido todos los premios.")
     fila = _fila(sesion, regalingo, actual.jugador_id)
-    fila.sacados += 1
+    fila.sacados += actual.tanda
     sesion.add(fila)
     sesion.commit()
 
 
 def deshacer_sacado(sesion: Session, regalingo: Regalingo) -> None:
-    """Deshace el último premio marcado como sacado (por si se pulsó sin querer)."""
+    """Deshace la última tanda marcada como sacada (por si se pulsó sin querer)."""
     from app.partida import ErrorPartida
 
     t = _exigir_tombola(sesion, regalingo)
@@ -308,6 +363,6 @@ def deshacer_sacado(sesion: Session, regalingo: Regalingo) -> None:
     if ultimo is None:
         raise ErrorPartida("Aún no se ha sacado ningún premio.")
     fila = _fila(sesion, regalingo, ultimo.jugador_id)
-    fila.sacados -= 1
+    fila.sacados -= ultimo.ultima_tanda
     sesion.add(fila)
     sesion.commit()

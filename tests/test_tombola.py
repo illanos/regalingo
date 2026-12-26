@@ -20,6 +20,7 @@ from app.tombola import (
     premios_del_podio,
     premios_por_puesto,
     repartir_premios,
+    tandas,
     tombola,
 )
 from app.trofeos import ceremonia, entregar_siguiente_trofeo
@@ -199,6 +200,34 @@ def test_rondas_de_la_tombola():
     assert t.siguiente_ronda() == [t.turnos[0], t.turnos[1]]
 
 
+@pytest.mark.parametrize(
+    "premios, esperado",
+    [(0, []), (1, [1]), (2, [1, 1]), (3, [1, 1, 1]), (4, [2, 1, 1]), (10, [4, 3, 3]), (12, [4, 4, 4]), (13, [5, 4, 4])],
+)
+def test_los_premios_se_sacan_en_3_tandas_como_mucho(premios, esperado):
+    assert tandas(premios) == esperado
+
+
+def test_rondas_por_tandas():
+    """Con 12 premios, su nombre sale 3 veces y saca 4 cada vez."""
+    t = Tombola([Turno(1, "Ana", 9, 3, 0, 1), Turno(2, "Bea", 3, 1, 0, 2), Turno(3, "Carlos", 0, 1, 0, 3)])
+    assert [x.nombre for _, x in t.cola()] == ["Ana", "Bea", "Carlos", "Ana", "Bea", "Ana", "Bea"]
+    assert [x.tandas for x in t.turnos] == [[4, 4, 4], [2, 1, 1], [1]]
+    assert (t.n_rondas, t.quedan) == (3, 17)
+    # Ana ha sacado su primera tanda (4): ahora Bea, y deshacer quitaría los 4 de Ana.
+    t = Tombola([Turno(1, "Ana", 9, 3, 4, 1), Turno(2, "Bea", 3, 1, 0, 2), Turno(3, "Carlos", 0, 1, 0, 3)])
+    assert t.actual.nombre == "Bea" and t.actual.tanda == 2
+    assert t.ultimo_sacado().nombre == "Ana" and t.ultimo_sacado().ultima_tanda == 4
+
+
+def test_una_tombola_a_medias_de_antes_de_las_tandas_sigue_bien():
+    """Si se actualiza la app con la tómbola empezada uno a uno, se completa la tanda a medias."""
+    ana = Turno(1, "Ana", 9, 3, 2, 1)  # 12 premios = 4 + 4 + 4, llevaba 2
+    assert (ana.tandas_sacadas, ana.tandas_empezadas, ana.tanda, ana.ultima_tanda) == (0, 1, 2, 2)
+    t = Tombola([ana])
+    assert t.actual.nombre == "Ana" and t.ronda_actual == 1 and t.ultimo_sacado().nombre == "Ana"
+
+
 def test_turnos_de_la_tombola(sesion, ajustes):
     r, js = preparar(sesion, ajustes)
     with pytest.raises(ErrorPartida, match="después del podio"):
@@ -214,12 +243,15 @@ def test_turnos_de_la_tombola(sesion, ajustes):
     assert t.actual.jugador_id == primero.jugador_id and t.antes_que(segundo.jugador_id) == 1
     assert any("tómbola" in a for a in paso_siguiente(sesion, r).avisos)
 
-    marcar_sacado(sesion, r)
+    marcar_sacado(sesion, r)  # saca su primera tanda entera
     t = tombola(sesion, r)
-    assert t.turnos[0].sacados == 1 and t.actual.jugador_id == segundo.jugador_id
-    deshacer_sacado(sesion, r)  # se pulsó sin querer
-    assert tombola(sesion, r).actual.jugador_id == primero.jugador_id
-    for _ in range(20):
+    assert t.turnos[0].sacados == primero.tandas[0] and t.actual.jugador_id == segundo.jugador_id
+    deshacer_sacado(sesion, r)  # se pulsó sin querer: se deshace la tanda entera
+    t = tombola(sesion, r)
+    assert t.actual.jugador_id == primero.jugador_id and t.sacados == 0
+    n_turnos = sum(x.n_tandas for x in t.turnos)
+    assert n_turnos <= 3 * len(t.turnos) and t.n_rondas <= 3
+    for _ in range(n_turnos):
         marcar_sacado(sesion, r)
     t = tombola(sesion, r)
     assert t.completa and t.sacados == 20 and all(x.completo for x in t.turnos)
