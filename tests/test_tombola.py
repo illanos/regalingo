@@ -142,7 +142,7 @@ def preparar(sesion, ajustes, n_premios=20):
     duenos = dict(zip([g.id for g in regalos(sesion, r)], js, strict=True))
     for j in js[:3]:
         for g in regalos(sesion, r):
-            if duenos[g.id] != j:
+            if duenos[g.id].id != j.id:
                 votar(sesion, r, j, g, str(duenos[g.id].id))
     avanzar(sesion, r, forzar=True)
     for g in regalos(sesion, r):

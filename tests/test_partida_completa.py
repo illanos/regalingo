@@ -124,6 +124,18 @@ def test_partida_completa(app, cliente, nuevo, sesion):
         final = moviles["Ana"].get(f"/pantalla/{r.codigo}").text
         assert "¡Gracias por jugar!" in final
         assert 'class="vitrina"' in final
+
+        # --- Resumen final: cada uno el suyo en el móvil; el de Carlos (papel), desde el panel.
+        assert "Ver tu resumen" in moviles["Ana"].get(f"/r/{r.codigo}").text
+        resumen = moviles["Ana"].get(f"/r/{r.codigo}/resumen").text
+        assert "Adivinaste" in resumen and "1.º <small>de 4</small>" in resumen
+        assert "Te llevas" in resumen and "Tu regalo" in resumen
+        resumen = moviles["Dani"].get(f"/r/{r.codigo}/resumen").text
+        assert "4.º <small>de 4</small>" in resumen
+        panel = cliente.get(admin).text
+        assert f'/admin/{r.admin_token}/resumen/{jugadores["Carlos"].id}' in panel
+        resumen = cliente.get(f"{admin}/resumen/{jugadores['Carlos'].id}").text
+        assert "¡Gracias por jugar, Carlos!" in resumen and "Volver al panel" in resumen
     finally:
         for m in moviles.values():
             m.__exit__(None, None, None)

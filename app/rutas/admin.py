@@ -40,6 +40,7 @@ from app.votacion import (
     rellenar_votos,
     votos_de,
 )
+from app.resumen import resumen_jugador
 from app.tombola import empezar_tombola, marcar_recogido
 from app.trofeos import entregar_siguiente_trofeo
 from app.web import AjustesApp, RegalingoAdmin, Sesion, leer_fotos, plantillas, url_jugadores
@@ -247,6 +248,27 @@ def _formulario_votos(
             "error": error,
         },
         status_code=400 if error else 200,
+    )
+
+
+@router.get("/resumen/{jugador_id}", response_class=HTMLResponse)
+def ver_resumen(request: Request, sesion: Sesion, regalingo: RegalingoAdmin, jugador_id: int):
+    """Resumen final de un jugador, para enseñarlo en el portátil o en la tele (los de papel no tienen móvil)."""
+    if regalingo.estado != Estado.FINALIZADO:
+        return _volver(regalingo)
+    try:
+        jugador = obtener_jugador(sesion, regalingo, jugador_id)
+    except ErrorPartida:
+        return _volver(regalingo)
+    return plantillas.TemplateResponse(
+        request,
+        "resumen.html",
+        {
+            "regalingo": regalingo,
+            "resumen": resumen_jugador(sesion, regalingo, jugador),
+            "volver": f"/admin/{regalingo.admin_token}",
+            "tu": False,
+        },
     )
 
 

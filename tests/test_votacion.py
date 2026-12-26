@@ -217,7 +217,7 @@ def test_votos_completos_permiten_cerrar_sin_confirmar(sesion, partida):
         elecciones = {g.id: str(o.id) for g, o in zip(a_votar, otros, strict=False)}
         if len(a_votar) > len(otros):  # a quien no añadió su regalo le sobra uno: "Es el mío"
             elecciones[a_votar[-1].id] = ES_MIO
-        if votante == carlos:
+        if votante.id == carlos.id:
             rellenar_votos(sesion, r, votante, elecciones)
         else:
             for g in a_votar:

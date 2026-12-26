@@ -55,8 +55,11 @@ def partida(sesion, ajustes):
 
 def test_dueno_propuesto(sesion, partida):
     r, ana, bea, _, de_ana, de_bea, de_carlos = partida
-    assert dueno_propuesto(sesion, r, de_ana) == (ana, "ya identificado")
-    assert dueno_propuesto(sesion, r, de_bea) == (bea, "lo marcó como suyo")
+    # Se comparan los ids: dos objetos del modelo caducados tras un commit serían «iguales» con ==.
+    propuesto, motivo = dueno_propuesto(sesion, r, de_ana)
+    assert (propuesto.id, motivo) == (ana.id, "ya identificado")
+    propuesto, motivo = dueno_propuesto(sesion, r, de_bea)
+    assert (propuesto.id, motivo) == (bea.id, "lo marcó como suyo")
     propuesto, motivo = dueno_propuesto(sesion, r, de_carlos)
     assert propuesto is None and "nadie lo ha reclamado" in motivo
 
