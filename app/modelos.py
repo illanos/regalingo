@@ -50,6 +50,9 @@ class Regalingo(SQLModel, table=True):
     trofeos_revelados: int = 0  # cuántos trofeos se han entregado ya en la ceremonia
     puntos_acierto: int = Field(default=2, ge=0)  # para cada jugador que acierta un regalo
     puntos_dueno_max: int = Field(default=5, ge=0)  # para el dueño si solo lo acierta uno
+    n_premios: int = Field(default=0, ge=0)  # premios físicos de la tómbola (0 = sin tómbola)
+    porcentaje_podio: int = Field(default=60, ge=0, le=100)  # parte de los premios para el podio
+    tombola_empezada: bool = False  # el administrador ha empezado a llamar a los jugadores
     creado_en: datetime = Field(default_factory=ahora)
 
 
@@ -120,3 +123,17 @@ class Trofeo(SQLModel, table=True):
     jugador_id: int = Field(foreign_key="jugador.id", ondelete="CASCADE")
     detalle: str = ""  # por qué lo ha ganado, p. ej. «Fue el único que acertó el regalo 3»
     orden: int = 0  # orden de entrega en la ceremonia (los que comparten trofeo, el mismo)
+
+
+class Reparto(SQLModel, table=True):
+    """Premios de la tómbola que le tocan a un jugador. Se calcula al empezar la fase de premios."""
+
+    __table_args__ = (UniqueConstraint("regalingo_id", "jugador_id"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    regalingo_id: int = Field(foreign_key="regalingo.id", ondelete="CASCADE", index=True)
+    jugador_id: int = Field(foreign_key="jugador.id", ondelete="CASCADE")
+    premios_podio: int = Field(default=0, ge=0)
+    premios_trofeos: int = Field(default=0, ge=0)
+    orden: int = 0  # turno en la tómbola
+    recogido: bool = False  # ya ha sacado sus premios de la bolsa

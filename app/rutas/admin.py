@@ -40,6 +40,7 @@ from app.votacion import (
     rellenar_votos,
     votos_de,
 )
+from app.tombola import empezar_tombola, marcar_recogido
 from app.trofeos import entregar_siguiente_trofeo
 from app.web import AjustesApp, RegalingoAdmin, Sesion, leer_fotos, plantillas, url_jugadores
 
@@ -118,9 +119,13 @@ def guardar_ajustes(
     top_n: Annotated[int, Form()],
     puntos_acierto: Annotated[int, Form()],
     puntos_dueno_max: Annotated[int, Form()],
+    n_premios: Annotated[int | None, Form()] = None,
+    porcentaje_podio: Annotated[int | None, Form()] = None,
 ):
     try:
-        actualizar_ajustes(sesion, regalingo, nombre, top_n, puntos_acierto, puntos_dueno_max)
+        actualizar_ajustes(
+            sesion, regalingo, nombre, top_n, puntos_acierto, puntos_dueno_max, n_premios, porcentaje_podio
+        )
     except ErrorPartida as e:
         sesion.refresh(regalingo)
         return _panel(request, sesion, ajustes, regalingo, error=str(e))
@@ -307,6 +312,24 @@ def revelar_regalo(
 def siguiente_trofeo(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: RegalingoAdmin):
     try:
         entregar_siguiente_trofeo(sesion, regalingo)
+    except ErrorPartida as e:
+        return _panel(request, sesion, ajustes, regalingo, error=str(e))
+    return _volver(regalingo)
+
+
+@router.post("/tombola/empezar")
+def empezar_la_tombola(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: RegalingoAdmin):
+    try:
+        empezar_tombola(sesion, regalingo)
+    except ErrorPartida as e:
+        return _panel(request, sesion, ajustes, regalingo, error=str(e))
+    return _volver(regalingo)
+
+
+@router.post("/tombola/recogido")
+def premios_recogidos(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: RegalingoAdmin):
+    try:
+        marcar_recogido(sesion, regalingo)
     except ErrorPartida as e:
         return _panel(request, sesion, ajustes, regalingo, error=str(e))
     return _volver(regalingo)

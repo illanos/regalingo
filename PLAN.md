@@ -38,7 +38,7 @@ El administrador decide cuándo se pasa de una fase a la siguiente. Dentro de ca
 
 ## Puntuación
 
-Inspirada en Dixit. Para cada regalo, se cuenta cuántos jugadores, sin contar a su dueño, han acertado de quién es:
+Inspirada en Dixit. Para cada regalo, se cuenta cuántos jugadores, sin contar a su dueño, han acertado de quién es. Cada uno sabe cuál es su regalo, así que **votar el tuyo no da puntos ni trofeos** (ni con «Es el mío» ni poniendo otro nombre para despistar):
 
 - **Si nadie lo acierta**, nadie se lleva puntos por ese regalo.
 - **Los que aciertan** se llevan puntos.
@@ -63,7 +63,7 @@ El cálculo va en un módulo aparte, con los valores configurables, para poder a
 
 Los **trofeos** son títulos divertidos; los **premios** son los regalos físicos de la tómbola (ver la sección siguiente). Cada trofeo da derecho a premios.
 
-- **Los puede ganar cualquiera**, también los del podio, y también por su propio regalo.
+- **Los puede ganar cualquiera**, también los del podio, y también por su propio regalo (por cómo lo adivinaron los demás; el voto de cada uno a su propio regalo no cuenta para ningún trofeo).
 - Los jugadores en papel optan igual que los demás: sus votos los introduce el administrador.
 - No son aleatorios: salen de los votos y de la partida.
 - **Todo el mundo se lleva al menos uno**, y **como mucho 3**: si quien gana un trofeo ya tiene 3, pasa al siguiente candidato. Así los trofeos (y sus premios) se reparten mejor.
@@ -136,6 +136,9 @@ Aparte de los regalos del juego, se compran **X premios** para repartir al final
 - El administrador indica **cuántos premios hay** al crear el regalingo (y puede cambiarlo en los ajustes hasta la fase de premios). Con **0** no hay tómbola.
 - **Se reparten todos**: los N primeros del podio reciben premios de mayor a menor, y cada trofeo especial da premios extra a quien lo gana.
 - **Funciona como una tómbola**: todos los premios van a una bolsa y cada jugador mete la mano tantas veces como premios le han tocado. La app calcula cuántos le tocan a cada uno; la pantalla de juego va llamando a cada jugador por turnos («Ana: saca 7 premios») y el administrador marca cuándo ha terminado.
+- El reparto se calcula al entrar en la fase de premios y se recalcula si se cambian los ajustes mientras la tómbola no haya empezado.
+- La tómbola empieza cuando el administrador la abre, después del podio y de los trofeos (así el último trofeo se ve en grande). Los turnos van **por orden de clasificación** (los empatados, por orden alfabético); quien no tiene premios no tiene turno.
+- Cada trofeo de cada jugador cuenta como uno: un trofeo compartido da premios a cada ganador.
 - El cálculo del reparto va en un módulo aparte, con tests, como la puntuación.
 
 ### Reglas del reparto
@@ -208,8 +211,8 @@ Se puede volver a ver al final. Los jugadores en papel no tienen móvil: su resu
   - como máximo un "Es el mío" por jugador
 - **Trofeo:** `id`, `regalingo_id`, `clave` (del catálogo en `app/trofeos.py`), `jugador_id`, `detalle` (por qué lo ha ganado), `orden` (paso de la ceremonia; los empatados comparten paso)
 - En **Regalingo**, `puestos_revelados` y `trofeos_revelados` (por dónde va la ceremonia); en **Jugador**, `cambios_voto` (para la Veleta)
-- **Reparto** (nuevo, para la tómbola): `id`, `regalingo_id`, `jugador_id`, `n_premios`, `recogido` (sí/no). Se calcula al empezar la tómbola, para que no cambie después
-- En **Regalingo** se añaden `n_premios` (premios de la tómbola, 0 por defecto), `porcentaje_podio` (60 por defecto) y el paso de la ceremonia en el que se está (podio, trofeos, tómbola)
+- **Reparto** (tómbola): `id`, `regalingo_id`, `jugador_id`, `premios_podio`, `premios_trofeos`, `orden` (turno), `recogido` (sí/no). Se calcula al entrar en premios, para que no cambie después
+- En **Regalingo**: `n_premios` (premios de la tómbola, 0 por defecto), `porcentaje_podio` (60 por defecto) y `tombola_empezada`
 
 ## Tareas
 
@@ -270,9 +273,9 @@ Se puede volver a ver al final. Los jugadores en papel no tienen móvil: su resu
 - [x] 6.4b Contar los cambios de voto de cada jugador (para el trofeo Veleta)
 - [x] 6.5 Pantalla de entrega de trofeos especiales, uno a uno
 - [x] 6.6 Los jugadores ven en el móvil su puntuación y su posición
-- [ ] 6.7 Número de premios de la tómbola: al crear el regalingo y en los ajustes (0 = sin tómbola)
-- [ ] 6.8 Módulo de reparto de premios, separado y con tests: se reparten todos, de mayor a menor en el podio y extra por cada trofeo
-- [ ] 6.9 Tómbola: la pantalla de juego llama a cada jugador con cuántos premios saca; el administrador marca cuándo ha terminado
+- [x] 6.7 Número de premios de la tómbola: al crear el regalingo y en los ajustes (0 = sin tómbola)
+- [x] 6.8 Módulo de reparto de premios, separado y con tests: se reparten todos, de mayor a menor en el podio y extra por cada trofeo
+- [x] 6.9 Tómbola: la pantalla de juego llama a cada jugador con cuántos premios saca; el administrador marca cuándo ha terminado
 - [ ] 6.10 Resumen final de cada jugador en el móvil, con tarjetas animadas: puesto, aciertos, su regalo, trofeos y premios
 - [ ] 6.11 Resumen de los jugadores en papel, en la pantalla de juego o en el portátil
 

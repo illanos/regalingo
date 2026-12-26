@@ -9,10 +9,14 @@
 <article>
   <h2>Nuevo regalingo</h2>
   <form method="post" action="/regalingos">
-    <fieldset role="group">
-      <input name="nombre" placeholder="Nombre, p. ej. Navidad 2026" required autofocus>
-      <button type="submit">Crear</button>
-    </fieldset>
+    <div class="grid crear">
+      <label>Nombre
+        <input name="nombre" placeholder="p. ej. Navidad 2026" required autofocus></label>
+      <label>Premios de la tómbola
+        <input type="number" name="n_premios" min="0" value="0" required>
+        <small>Cuántos premios habéis comprado para repartir al final. 0 = sin tómbola.</small></label>
+    </div>
+    <button type="submit">Crear</button>
   </form>
   <small>Los jugadores se conectarán desde el móvil, en la misma Wi-Fi que este portátil, a
     <strong>{{ url_publica }}</strong></small>

@@ -186,7 +186,7 @@
   {% endif %}
 
   {% if podio %}
-  <div class="premios{% if podio.completo and regalingo.estado == 'premios' %} trofeos-primero{% endif %}">
+  <div class="premios{% if podio.completo and regalingo.estado == 'premios' %} trofeos-primero{% endif %}{% if trofeos.completa and podio.completo and regalingo.estado == 'premios' %} tombola-primero{% endif %}">
   <article>
     <header><strong>Podio</strong> · {{ podio.visibles|length }} de {{ podio.puestos|length }} puestos mostrados</header>
     {% if regalingo.estado == "premios" and podio.siguiente %}
@@ -224,6 +224,42 @@
     </ol>
   </article>
   {% endif %}
+
+  {% if tombola %}
+  <article class="bloque-tombola">
+    <header><strong>Tómbola</strong> · {{ tombola.total_premios }} premios ·
+      {{ tombola.recogidos }} de {{ tombola.turnos|length }} jugadores han sacado los suyos</header>
+    {% if regalingo.estado == "premios" and tombola.actual %}
+      {% set t = tombola.actual %}
+      {% if en_tombola %}
+      <p>Turno de <strong>{{ t.nombre }}</strong>: saca {{ t.total }} {{ "premio" if t.total == 1 else "premios" }} de la bolsa.</p>
+      <form method="post" action="/admin/{{ regalingo.admin_token }}/tombola/recogido">
+        <button type="submit">✓ {{ t.nombre }} ya {{ "lo" if t.total == 1 else "los" }} ha sacado</button>
+      </form>
+      {% elif podio.completo and trofeos.completa %}
+      <form method="post" action="/admin/{{ regalingo.admin_token }}/tombola/empezar">
+        <button type="submit">🎟️ Empezar la tómbola</button>
+      </form>
+      {% else %}
+      <p><small>La tómbola empieza cuando termines el podio y los trofeos.</small></p>
+      {% endif %}
+    {% endif %}
+    <div class="overflow-auto">
+    <table class="tabla-tombola">
+      <thead><tr><th>Turno</th><th>Jugador</th><th>Podio</th><th>Trofeos</th><th>Total</th><th></th></tr></thead>
+      <tbody>
+        {% for t in tombola.turnos %}
+        <tr class="{{ 'recogido' if t.recogido else ('actual' if en_tombola and t == tombola.actual else '') }}">
+          <td>{{ loop.index }}</td><td>{{ t.nombre }}</td><td>{{ t.premios_podio }}</td><td>{{ t.premios_trofeos }}</td>
+          <td><strong>{{ t.total }}</strong></td>
+          <td>{% if t.recogido %}✓{% elif en_tombola and t == tombola.actual %}← ahora{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </article>
+  {% endif %}
   </div>
   {% endif %}
 
@@ -259,6 +295,14 @@
         <input type="number" name="puntos_acierto" min="0" value="{{ regalingo.puntos_acierto }}" required></label>
       <label>Puntos máximos del dueño
         <input type="number" name="puntos_dueno_max" min="0" value="{{ regalingo.puntos_dueno_max }}" required></label>
+    </div>
+    <div class="grid">
+      <label>Premios de la tómbola
+        <input type="number" name="n_premios" min="0" value="{{ regalingo.n_premios }}" required>
+        <small>0 = sin tómbola</small></label>
+      <label>% de los premios para el podio
+        <input type="number" name="porcentaje_podio" min="0" max="100" value="{{ regalingo.porcentaje_podio }}" required>
+        <small>El resto, para los trofeos (al menos 1 por trofeo)</small></label>
     </div>
     <button type="submit" class="secondary">Guardar ajustes</button>
   </form>

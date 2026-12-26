@@ -60,6 +60,9 @@ class Datos:
         self.regalos = sorted(regalos, key=lambda g: g.numero)
         self.regalo = {g.id: g for g in regalos}
         self.regalo_de = {g.dueno: g for g in regalos}
+        # Cada uno sabe cuál es su regalo: votarlo no es adivinar, así que esos votos
+        # («Es el mío» o un nombre para despistar) no cuentan para ningún trofeo.
+        votos = [v for v in votos if v.regalo in self.regalo and self.regalo[v.regalo].dueno != v.votante]
         self.votos = votos
         self.votos_de: dict[int, dict[int, VotoDatos]] = defaultdict(dict)
         self.votos_a: dict[int, list[VotoDatos]] = defaultdict(list)

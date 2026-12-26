@@ -42,12 +42,16 @@ def inicio(request: Request, sesion: Sesion, ajustes: AjustesApp):
 
 @router.post("/regalingos")
 def nuevo_regalingo(
-    request: Request, sesion: Sesion, ajustes: AjustesApp, nombre: Annotated[str, Form()] = ""
+    request: Request,
+    sesion: Sesion,
+    ajustes: AjustesApp,
+    nombre: Annotated[str, Form()] = "",
+    n_premios: Annotated[int, Form()] = 0,
 ):
     if not es_local(request, ajustes):
         return _pagina_inicio(request, sesion, ajustes, error="Solo se pueden crear regalingos desde el portátil.")
     try:
-        regalingo = crear_regalingo(sesion, nombre)
+        regalingo = crear_regalingo(sesion, nombre, n_premios)
     except ErrorPartida as e:
         return _pagina_inicio(request, sesion, ajustes, error=str(e))
     return RedirectResponse(f"/admin/{regalingo.admin_token}", status_code=303)

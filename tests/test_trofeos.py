@@ -201,6 +201,19 @@ def test_la_partida_solo_cuenta_moviles_que_votan_solos():
     assert "Carlos" not in ganadores(partida(votos, minutos={"Carlos": 9}), "sin_prisa")
 
 
+def test_votar_tu_propio_regalo_no_cuenta_para_nada():
+    """Todos saben cuál es su regalo: ni «Es el mío» ni un nombre para despistar cuentan."""
+    sin = todos_aciertan(4)
+    sin["Ana"] = {3: "Carlos", 4: "Dani"}
+    con = {v: dict(sus) for v, sus in sin.items()}
+    con["Ana"][1] = "Bea"  # Ana despista en su propio regalo (el n.º 1)
+    for v, k in (("Bea", 2), ("Carlos", 3), ("Dani", 4)):
+        con[v][k] = None  # «Es el mío» en su propio regalo
+    d_sin, d_con = partida(sin), partida(con)
+    for tipo in CATALOGO:
+        assert tipo.criterio(d_con) == tipo.criterio(d_sin), tipo.clave
+
+
 def test_los_comodines_puntuan_a_todos():
     d = partida(todos_aciertan(5))
     for tipo in CATALOGO:

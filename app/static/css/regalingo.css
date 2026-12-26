@@ -580,3 +580,63 @@ article .foto-revelacion {
 .trofeos-primero .bloque-trofeos {
   order: -1;
 }
+
+/* Tómbola */
+.tombola-primero .bloque-tombola {
+  order: -2;
+}
+.tabla-tombola .recogido {
+  opacity: 0.55;
+}
+.tabla-tombola .actual td {
+  background: #fff4c2;
+  font-weight: bold;
+}
+.turno-tombola {
+  text-align: center;
+  margin: 1rem auto 1.5rem;
+  padding: 1.5rem 1rem;
+  max-width: 40rem;
+  border-radius: 1.5rem;
+  background: repeating-linear-gradient(45deg, #ffe3ec, #ffe3ec 1.5rem, #ffd0de 1.5rem, #ffd0de 3rem);
+  color: #4a1022;
+  box-shadow: 0 0.5rem 2rem rgba(200, 40, 90, 0.2);
+  animation: trofeo-entra 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.turno-tombola .nombre {
+  font-size: 3.5rem;
+  font-weight: bold;
+}
+.turno-tombola .cuantos {
+  font-size: 2rem;
+}
+.turno-tombola .numero {
+  display: inline-block;
+  font-size: 6rem;
+  font-weight: bold;
+  line-height: 1;
+  animation: trofeo-brilla 2.5s ease-in-out 0.7s infinite;
+}
+.turno-tombola p {
+  font-size: 1.5rem;
+  margin: 0.5rem 0;
+}
+.turno-tombola small {
+  font-size: 1.2rem;
+}
+.mi-tombola.te-toca {
+  background: #ffe3ec;
+  box-shadow: 0 0 0 3px #e0457b;
+  animation: trofeo-entra 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .turno-tombola,
+  .turno-tombola .numero,
+  .mi-tombola.te-toca {
+    animation: none;
+  }
+}
+
+.centrado {
+  text-align: center;
+}

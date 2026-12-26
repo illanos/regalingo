@@ -120,6 +120,19 @@ def test_guardar_ajustes(cliente, nuevo, sesion):
     assert (r.nombre, r.top_n, r.puntos_acierto, r.puntos_dueno_max) == ("Reyes", 3, 1, 4)
 
 
+def test_premios_de_la_tombola_al_crear_y_en_los_ajustes(cliente, sesion):
+    r = cliente.post("/regalingos", data={"nombre": "Reyes", "n_premios": "30"}, follow_redirects=False)
+    token = r.headers["location"].removeprefix("/admin/")
+    panel = cliente.get(f"/admin/{token}").text
+    assert 'name="n_premios" min="0" value="30"' in panel
+    datos = {"nombre": "Reyes", "top_n": 5, "puntos_acierto": 2, "puntos_dueno_max": 5,
+             "n_premios": 12, "porcentaje_podio": 70}
+    cliente.post(f"/admin/{token}/ajustes", data=datos)
+    assert 'name="porcentaje_podio" min="0" max="100" value="70"' in cliente.get(f"/admin/{token}").text
+    respuesta = cliente.post("/regalingos", data={"nombre": "Mal", "n_premios": "-3"})
+    assert respuesta.status_code == 400
+
+
 def test_ajustes_no_validos(cliente, nuevo, sesion):
     r = nuevo()
     datos = {"nombre": "Reyes", "top_n": 0, "puntos_acierto": 1, "puntos_dueno_max": 4}

@@ -16,6 +16,7 @@ from sqlmodel import Session, select
 from app.modelos import Estado, Jugador, Regalingo, Regalo, Voto
 from app.partida import ErrorPartida, jugadores, regalos
 from app.puntuacion import Fila, PuntosRegalo, clasificar, puntuar_regalo
+from app.tombola import tombola
 from app.trofeos import ceremonia
 
 
@@ -205,4 +206,10 @@ def contexto_resultados(sesion: Session, regalingo: Regalingo) -> dict:
     elif regalingo.estado in (Estado.PREMIOS, Estado.FINALIZADO):
         contexto["podio"] = podio(sesion, regalingo)
         contexto["trofeos"] = ceremonia(sesion, regalingo)
+        bolsa = tombola(sesion, regalingo)
+        contexto["tombola"] = bolsa
+        # La tómbola se juega después del podio y de los trofeos.
+        contexto["en_tombola"] = bool(bolsa) and (
+            regalingo.tombola_empezada or regalingo.estado == Estado.FINALIZADO
+        )
     return contexto

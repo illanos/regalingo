@@ -43,15 +43,19 @@ def generar_codigo() -> str:
     return "".join(secrets.choice(ALFABETO_CODIGO) for _ in range(LARGO_CODIGO))
 
 
-def crear_regalingo(sesion: Session, nombre: str) -> Regalingo:
+def crear_regalingo(sesion: Session, nombre: str, n_premios: int = 0) -> Regalingo:
     nombre = nombre.strip()
     if not nombre:
         raise ErrorPartida("Ponle un nombre al regalingo.")
+    if n_premios < 0:
+        raise ErrorPartida("El número de premios no puede ser negativo.")
     while True:
         codigo = generar_codigo()
         if not sesion.exec(select(Regalingo).where(Regalingo.codigo == codigo)).first():
             break
-    regalingo = Regalingo(nombre=nombre, codigo=codigo, admin_token=secrets.token_urlsafe(16))
+    regalingo = Regalingo(
+        nombre=nombre, codigo=codigo, admin_token=secrets.token_urlsafe(16), n_premios=n_premios
+    )
     sesion.add(regalingo)
     sesion.commit()
     sesion.refresh(regalingo)
@@ -158,6 +162,16 @@ def paso_siguiente(sesion: Session, regalingo: Regalingo) -> PasoSiguiente:
             paso.avisos.append(
                 "Queda 1 trofeo por entregar." if faltan == 1 else f"Quedan {faltan} trofeos por entregar."
             )
+        from app.tombola import tombola
+
+        bolsa = tombola(sesion, regalingo)
+        if bolsa and not bolsa.completa:
+            faltan = len(bolsa.turnos) - bolsa.recogidos
+            paso.avisos.append(
+                "Queda 1 jugador por sacar sus premios de la tómbola."
+                if faltan == 1
+                else f"Quedan {faltan} jugadores por sacar sus premios de la tómbola."
+            )
 
     return paso
 
@@ -175,9 +189,12 @@ def avanzar(sesion: Session, regalingo: Regalingo, forzar: bool = False) -> None
     if paso.destino == Estado.VOTACION:
         numerar_regalos_al_azar(sesion, regalingo)
     elif paso.destino == Estado.PREMIOS:
-        from app.trofeos import calcular_trofeos  # import local: trofeos usa este módulo
+        from app.tombola import calcular_reparto  # imports locales: estos módulos usan este
+        from app.trofeos import calcular_trofeos
 
         calcular_trofeos(sesion, regalingo)
+        sesion.flush()
+        calcular_reparto(sesion, regalingo)
     regalingo.estado = paso.destino
     sesion.add(regalingo)
     sesion.commit()
@@ -200,9 +217,16 @@ def actualizar_ajustes(
     top_n: int,
     puntos_acierto: int,
     puntos_dueno_max: int,
+    n_premios: int | None = None,
+    porcentaje_podio: int | None = None,
 ) -> None:
+    """Cambia los ajustes. En la fase de premios se recalcula la tómbola si aún no ha empezado."""
+    from app.tombola import calcular_reparto
+
     if regalingo.estado == Estado.FINALIZADO:
         raise ErrorPartida("La partida ya ha terminado: no se pueden cambiar los ajustes.")
+    n_premios = regalingo.n_premios if n_premios is None else n_premios
+    porcentaje_podio = regalingo.porcentaje_podio if porcentaje_podio is None else porcentaje_podio
     nombre = nombre.strip()
     if not nombre:
         raise ErrorPartida("Ponle un nombre al regalingo.")
@@ -210,9 +234,27 @@ def actualizar_ajustes(
         raise ErrorPartida("En el podio tiene que haber al menos 1 puesto.")
     if puntos_acierto < 0 or puntos_dueno_max < 0:
         raise ErrorPartida("Los puntos no pueden ser negativos.")
+    if n_premios < 0:
+        raise ErrorPartida("El número de premios no puede ser negativo.")
+    if not 0 <= porcentaje_podio <= 100:
+        raise ErrorPartida("El porcentaje del podio tiene que estar entre 0 y 100.")
+
+    antes = (regalingo.top_n, regalingo.puntos_acierto, regalingo.puntos_dueno_max,
+             regalingo.n_premios, regalingo.porcentaje_podio)
+    despues = (top_n, puntos_acierto, puntos_dueno_max, n_premios, porcentaje_podio)
+    recalcular = regalingo.estado == Estado.PREMIOS and antes != despues
+    if recalcular and regalingo.tombola_empezada:
+        raise ErrorPartida(
+            "La tómbola ya ha empezado: ya no se pueden cambiar los puntos, el podio ni los premios."
+        )
     regalingo.nombre = nombre
     regalingo.top_n = top_n
     regalingo.puntos_acierto = puntos_acierto
     regalingo.puntos_dueno_max = puntos_dueno_max
+    regalingo.n_premios = n_premios
+    regalingo.porcentaje_podio = porcentaje_podio
     sesion.add(regalingo)
+    if recalcular:
+        sesion.flush()
+        calcular_reparto(sesion, regalingo)
     sesion.commit()

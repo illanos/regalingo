@@ -1,0 +1,4 @@
+{# De dónde salen los premios de un turno. Necesita `t` (app.tombola.Turno) y `de` ("sus" o "tus"). #}
+{%- if t.premios_podio %}{{ t.premios_podio }} por el podio{% endif -%}
+{%- if t.premios_podio and t.premios_trofeos %} y {% endif -%}
+{%- if t.premios_trofeos %}{{ t.premios_trofeos }} por {{ de }} trofeos{% endif -%}
