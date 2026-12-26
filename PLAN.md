@@ -38,7 +38,7 @@ El administrador decide cuándo se pasa de una fase a la siguiente. Dentro de ca
 
 ## Puntuación
 
-Inspirada en Dixit. Para cada regalo, se cuenta cuántos jugadores, sin contar a su dueño, han acertado de quién es:
+Inspirada en Dixit. Para cada regalo, se cuenta cuántos jugadores, sin contar a su dueño, han acertado de quién es. Cada uno sabe cuál es su regalo, así que **votar el tuyo no da puntos ni trofeos** (ni con «Es el mío» ni poniendo otro nombre para despistar):
 
 - **Si nadie lo acierta**, nadie se lleva puntos por ese regalo.
 - **Los que aciertan** se llevan puntos.
@@ -63,7 +63,7 @@ El cálculo va en un módulo aparte, con los valores configurables, para poder a
 
 Los **trofeos** son títulos divertidos; los **premios** son los regalos físicos de la tómbola (ver la sección siguiente). Cada trofeo da derecho a premios.
 
-- **Los puede ganar cualquiera**, también los del podio, y también por su propio regalo.
+- **Los puede ganar cualquiera**, también los del podio, y también por su propio regalo (por cómo lo adivinaron los demás; el voto de cada uno a su propio regalo no cuenta para ningún trofeo).
 - Los jugadores en papel optan igual que los demás: sus votos los introduce el administrador.
 - No son aleatorios: salen de los votos y de la partida.
 - **Todo el mundo se lleva al menos uno**, y **como mucho 3**: si quien gana un trofeo ya tiene 3, pasa al siguiente candidato. Así los trofeos (y sus premios) se reparten mejor.
