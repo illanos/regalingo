@@ -79,6 +79,8 @@ class Jugador(SQLModel, table=True):
     nombre: str
     tipo: TipoJugador = Field(default=TipoJugador.MOVIL)
     token: str | None = Field(default=None, unique=True, index=True)  # cookie; nulo en los de papel
+    # Enlace de un solo uso que el administrador da para recuperar el acceso desde otro navegador.
+    token_recuperacion: str | None = Field(default=None, unique=True, index=True)
     cambios_voto: int = 0  # veces que ha cambiado un voto desde el móvil (trofeo Veleta)
     unido_en: datetime = Field(default_factory=ahora)
 
