@@ -135,7 +135,7 @@ Aparte de los regalos del juego, se compran **X premios** para repartir al final
 
 - El administrador indica **cuántos premios hay** al crear el regalingo (y puede cambiarlo en los ajustes hasta la fase de premios). Con **0** no hay tómbola.
 - **Se reparten todos**: los N primeros del podio reciben premios de mayor a menor, y cada trofeo especial da premios extra a quien lo gana.
-- **Funciona como una tómbola**: todos los premios van a una bolsa y cada jugador mete la mano tantas veces como premios le han tocado. La app calcula cuántos le tocan a cada uno; la pantalla de juego va llamando a cada jugador por turnos («Ana: saca 7 premios») y el administrador marca cuándo ha terminado.
+- **Funciona como una tómbola**: todos los premios van a una bolsa y cada jugador mete la mano tantas veces como premios le han tocado. La app calcula cuántos le tocan a cada uno; la pantalla de juego va llamando a cada jugador por turnos y el administrador marca cuándo ha terminado. Para que la entrega no se haga larga, los premios de cada jugador se sacan en **3 tandas como mucho**, lo más iguales posible (12 = 4 + 4 + 4; 10 = 4 + 3 + 3); en cada ronda, cada jugador al que le quedan tandas saca una, por orden de clasificación, así que hay como mucho 3 rondas.
 - El reparto se calcula al entrar en la fase de premios y se recalcula si se cambian los ajustes mientras la tómbola no haya empezado.
 - La tómbola empieza cuando el administrador la abre, después del podio y de los trofeos (así el último trofeo se ve en grande).
 - **Por rondas, sin robos** (decidido): cada turno es **un premio**. En cada ronda, cada jugador al que aún le quedan premios saca uno, por orden de clasificación (los empatados, por orden alfabético). Así nadie espera mucho y quien tiene más premios sigue sacando al final. La pantalla muestra la ronda, a quién le toca, quién va después y cuántos quedan en la bolsa; el administrador marca cada premio sacado y puede deshacer el último.
@@ -218,7 +218,7 @@ Hecho así: tarjetas a pantalla completa que se pasan deslizando (o con «Seguir
   - como máximo un "Es el mío" por jugador
 - **Trofeo:** `id`, `regalingo_id`, `clave` (del catálogo en `app/trofeos.py`), `jugador_id`, `detalle` (por qué lo ha ganado), `orden` (paso de la ceremonia; los empatados comparten paso)
 - En **Regalingo**, `puestos_revelados` y `trofeos_revelados` (por dónde va la ceremonia); en **Jugador**, `cambios_voto` (para la Veleta)
-- **Reparto** (tómbola): `id`, `regalingo_id`, `jugador_id`, `premios_podio`, `premios_trofeos`, `orden` (orden en cada ronda), `sacados` (premios ya sacados de la bolsa). Se calcula al entrar en premios, para que no cambie después
+- **Reparto** (tómbola): `id`, `regalingo_id`, `jugador_id`, `premios_podio`, `premios_trofeos`, `orden` (orden en cada ronda), `sacados` (premios ya sacados de la bolsa; avanza de tanda en tanda). Se calcula al entrar en premios, para que no cambie después
 - En **Regalingo**: `n_premios` (premios de la tómbola, 0 por defecto), `porcentaje_podio` (60 por defecto), `tombola_empezada` y `resumen_en_pantalla` (pase de resúmenes)
 
 ## Tareas

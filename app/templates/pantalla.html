@@ -51,8 +51,8 @@
     <p class="grande">🎟️ Tómbola · ronda {{ tombola.ronda_actual }} de {{ tombola.n_rondas }}</p>
     <div class="turno-tombola" id="turno-{{ t.jugador_id }}-{{ t.sacados }}">
       <div class="nombre">{{ t.nombre }}</div>
-      <p>¡Saca un premio de la bolsa!</p>
-      <div class="cuantos">premio <span class="numero">{{ t.sacados + 1 }}</span> de {{ t.total }}</div>
+      <p>¡Saca {{ "un premio" if t.tanda == 1 else t.tanda ~ " premios" }} de la bolsa!</p>
+      <div class="cuantos"><span class="numero">{{ t.tanda }}</span> {{ "premio" if t.tanda == 1 else "premios" }}{% if t.n_tandas > 1 %} · tanda {{ t.tandas_sacadas + 1 }} de {{ t.n_tandas }}{% endif %}</div>
     </div>
     {% if tombola.en_esta_ronda() %}
     <p class="progreso-revelacion centrado">Después, en esta ronda:</p>
