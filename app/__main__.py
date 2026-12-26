@@ -24,10 +24,16 @@ def main() -> None:
         f"  · En este portátil:          http://localhost:{ajustes.puerto}",
         f"  · Móviles (misma Wi-Fi):     {url_publica(ajustes)}",
     ]
-    if not ajustes.url_publica and detectar_ip_local() is None:
+    ip = detectar_ip_local()
+    if not ajustes.url_publica and ip is None:
         lineas.append("  ! No se ha detectado ninguna red: conecta el portátil a la Wi-Fi.")
+    if ip and not ajustes.url_publica:
+        red = ".".join(ip.split(".")[:3]) + ".0/24"
+        lineas += [
+            "  Si los móviles no conectan, abre el puerto en el cortafuegos:",
+            f"    sudo ufw allow from {red} to any port {ajustes.puerto} proto tcp",
+        ]
     lineas += [
-        f"  Si los móviles no conectan, revisa que el cortafuegos permita el puerto {ajustes.puerto}",
         "  Para pararlo: Ctrl+C",
         "",
     ]

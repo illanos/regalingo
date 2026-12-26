@@ -45,6 +45,18 @@
     <p class="grande">Revelación: ¿de quién es cada regalo?</p>
     {% endif %}
     <p class="progreso-revelacion">{{ n_revelados }} de {{ n_regalos }} regalos revelados</p>
+  {% elif regalingo.estado == "premios" and trofeos.ultima %}
+    <p class="grande">🏅 Trofeos especiales</p>
+    {% set entrega = trofeos.ultima %}
+    {% include "parciales/trofeo.html" %}
+    <p class="progreso-revelacion">{{ trofeos.reveladas }} de {{ trofeos.entregas|length }} trofeos entregados</p>
+    {% if trofeos.reveladas > 1 %}
+    <ul class="trofeos-anteriores">
+      {% for e in trofeos.visibles()[:-1]|reverse %}
+      <li><span class="emoji">{{ e.tipo.emoji }}</span> {{ e.tipo.titulo }} · <strong>{{ e.ganadores|map(attribute="nombre")|join(", ") }}</strong></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
   {% elif regalingo.estado == "premios" %}
     <p class="grande">🏆 Entrega de premios</p>
     {% include "parciales/podio.html" %}
@@ -52,6 +64,13 @@
   {% else %}
     <p class="grande">¡Gracias por jugar!</p>
     {% include "parciales/podio.html" %}
+    {% if trofeos.entregas %}
+    <ul class="vitrina">
+      {% for e in trofeos.entregas %}
+      <li><span class="emoji">{{ e.tipo.emoji }}</span><strong>{{ e.tipo.titulo }}</strong><span>{{ e.ganadores|map(attribute="nombre")|join(", ") }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
     {% if podio.filas|length > podio.filas_visibles()|length %}{% include "parciales/clasificacion.html" %}{% endif %}
   {% endif %}
 </div>

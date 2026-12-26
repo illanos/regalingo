@@ -110,6 +110,24 @@
     <p>🏆 Mira la pantalla: ¡entrega de premios!</p>
     {% endif %}
   </article>
+  {% if trofeos.reveladas %}
+  {% set mios = trofeos.de_jugador(jugador.id) %}
+  <article class="mis-trofeos">
+    <header><strong>Tus trofeos</strong></header>
+    {% if mios %}
+    <ul>
+      {% for tipo, detalle in mios %}
+      <li {% if trofeos.ultima and tipo.clave == trofeos.ultima.tipo.clave and regalingo.estado == "premios" %}class="nuevo"{% endif %}>
+        <span class="emoji">{{ tipo.emoji }}</span>
+        <span><strong>{{ tipo.titulo }}</strong><br><small>{{ detalle }}</small></span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% elif not trofeos.completa %}
+    <p>Aún no te ha tocado ninguno… ¡no pierdas de vista la pantalla!</p>
+    {% endif %}
+  </article>
+  {% endif %}
   {% if podio.completo %}
   <article>
     <header><strong>Clasificación</strong></header>

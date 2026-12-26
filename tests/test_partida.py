@@ -140,7 +140,9 @@ def test_no_hay_premios_sin_revelar_e_identificar_todo(sesion):
     sesion.commit()
     avanzar(sesion, r)
     assert r.estado == Estado.PREMIOS
-    avanzar(sesion, r)
+    with pytest.raises(ErrorPartida, match="podio"):
+        avanzar(sesion, r)  # aún no se ha mostrado el podio ni entregado los trofeos
+    avanzar(sesion, r, forzar=True)
     assert r.estado == Estado.FINALIZADO
     assert paso_siguiente(sesion, r).destino is None
     with pytest.raises(ErrorPartida):

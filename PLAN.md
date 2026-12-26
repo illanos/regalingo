@@ -120,10 +120,14 @@ Los **trofeos** son títulos divertidos; los **premios** son los regalos físico
 
 ### Reparto de trofeos
 
-1. Se recorren los trofeos del catálogo en orden. Cada uno puntúa a los jugadores según su criterio y se lo lleva el mejor; si hay empate, todos los empatados.
-2. Si quien lo gana ya tiene 3 trofeos, pasa al siguiente mejor. Si nadie cumple el criterio (por ejemplo, nadie acertó el regalo n.º 1), el trofeo no se entrega.
-3. Al final, quien no tenga ningún trofeo recibe el comodín en el que mejor queda.
-4. En la ceremonia se entregan uno a uno: primero los comodines y al final los más difíciles.
+Los trofeos se calculan al pasar a la fase de premios y se guardan, para que no cambien después.
+
+1. Cada trofeo puntúa a los jugadores según su criterio y se lo lleva el mejor; si hay empate, todos los empatados. Si lo comparten más de max(2, jugadores / 4), no es especial y no se entrega. Si nadie cumple el criterio (por ejemplo, nadie acertó el regalo n.º 1), tampoco.
+2. **Primera ronda**, por orden de importancia: cada trofeo se entrega solo si alguno de sus ganadores aún no tiene ninguno (así se reparten entre más gente).
+3. **Segunda ronda**: los que quedan, por orden de importancia, hasta llegar a **jugadores + la mitad** trofeos en total (12 con 8 jugadores), para que la ceremonia no se haga larga.
+4. Si quien lo gana ya tiene 3 trofeos, pasa al siguiente mejor.
+5. Al final, quien no tenga ningún trofeo recibe el comodín en el que mejor queda (mejor uno que no se haya dado aún).
+6. En la ceremonia, después del podio, se entregan uno a uno: primero los comodines y al final los más importantes. La pantalla muestra el último en grande y cada jugador ve los suyos en el móvil.
 
 ## Premios de la tómbola
 
@@ -202,7 +206,8 @@ Se puede volver a ver al final. Los jugadores en papel no tienen móvil: su resu
   - único por (`votante`, `regalo`): un voto por regalo
   - único por (`votante`, `votado`): cada nombre una sola vez
   - como máximo un "Es el mío" por jugador
-- **Trofeo especial** (en el código se llama todavía `PremioEspecial`): `id`, `regalingo_id`, `tipo`, `jugador_id`, `orden`
+- **Trofeo:** `id`, `regalingo_id`, `clave` (del catálogo en `app/trofeos.py`), `jugador_id`, `detalle` (por qué lo ha ganado), `orden` (paso de la ceremonia; los empatados comparten paso)
+- En **Regalingo**, `puestos_revelados` y `trofeos_revelados` (por dónde va la ceremonia); en **Jugador**, `cambios_voto` (para la Veleta)
 - **Reparto** (nuevo, para la tómbola): `id`, `regalingo_id`, `jugador_id`, `n_premios`, `recogido` (sí/no). Se calcula al empezar la tómbola, para que no cambie después
 - En **Regalingo** se añaden `n_premios` (premios de la tómbola, 0 por defecto), `porcentaje_podio` (60 por defecto) y el paso de la ceremonia en el que se está (podio, trofeos, tómbola)
 
@@ -261,9 +266,9 @@ Se puede volver a ver al final. Los jugadores en papel no tienen móvil: su resu
 - [x] 6.1 Módulo de puntuación separado y configurable, con tests de los casos (nadie acierta, uno acierta, varios aciertan, todos aciertan)
 - [x] 6.2 Clasificación con empates
 - [x] 6.3 Pantalla de podio con los N mejores, revelados de uno en uno (del puesto N al 1)
-- [ ] 6.4 Catálogo de trofeos especiales, cada uno con su criterio, y reparto: al menos 1 y como mucho 3 por jugador, con comodines
-- [ ] 6.4b Contar los cambios de voto de cada jugador (para el trofeo Veleta)
-- [ ] 6.5 Pantalla de entrega de trofeos especiales, uno a uno
+- [x] 6.4 Catálogo de trofeos especiales, cada uno con su criterio, y reparto: al menos 1 y como mucho 3 por jugador, con comodines
+- [x] 6.4b Contar los cambios de voto de cada jugador (para el trofeo Veleta)
+- [x] 6.5 Pantalla de entrega de trofeos especiales, uno a uno
 - [x] 6.6 Los jugadores ven en el móvil su puntuación y su posición
 - [ ] 6.7 Número de premios de la tómbola: al crear el regalingo y en los ajustes (0 = sin tómbola)
 - [ ] 6.8 Módulo de reparto de premios, separado y con tests: se reparten todos, de mayor a menor en el podio y extra por cada trofeo

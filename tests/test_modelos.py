@@ -6,11 +6,11 @@ from app.bd import crear_motor, crear_tablas
 from app.modelos import (
     Estado,
     Jugador,
-    PremioEspecial,
     Regalingo,
     Regalo,
     SubidoPor,
     TipoJugador,
+    Trofeo,
     Voto,
 )
 
@@ -193,13 +193,13 @@ def test_dos_jugadores_pueden_decir_es_el_mio_del_mismo_regalo(partida, sesion):
 def test_borrar_regalingo_borra_todo(partida, sesion):
     r, (ana, bea, _), regalos = partida
     votar(sesion, r, ana, regalos[0], bea)
-    sesion.add(PremioEspecial(regalingo_id=r.id, tipo="ojo_de_halcon", jugador_id=ana.id))
+    sesion.add(Trofeo(regalingo_id=r.id, clave="ojo_de_halcon", jugador_id=ana.id))
     sesion.commit()
 
     sesion.delete(r)
     sesion.commit()
 
-    for modelo in (Jugador, Regalo, Voto, PremioEspecial):
+    for modelo in (Jugador, Regalo, Voto, Trofeo):
         assert sesion.exec(select(modelo)).all() == []
 
 

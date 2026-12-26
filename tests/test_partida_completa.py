@@ -83,10 +83,26 @@ def test_partida_completa(app, cliente, nuevo, sesion):
         assert "3.º puesto · 6 puntos" in moviles["Bea"].get(f"/r/{r.codigo}").text
         assert "4.º puesto · 2 puntos" in moviles["Dani"].get(f"/r/{r.codigo}").text
 
+        # --- Trofeos: uno a uno después del podio; todo el mundo se lleva al menos uno.
+        assert "Queda" in cliente.get(admin).text  # aviso de trofeos por entregar
+        entregados = 0
+        while "<button type=\"submit\">Entregar " in (panel := cliente.get(admin).text):
+            cliente.post(f"{admin}/trofeos/siguiente")
+            entregados += 1
+            assert 'class="trofeo"' in moviles["Bea"].get(f"/pantalla/{r.codigo}").text
+        assert entregados >= 2
+        assert f"{entregados} de {entregados} entregados" in panel
+        for nombre, m in moviles.items():
+            mio = m.get(f"/r/{r.codigo}").text
+            assert "Tus trofeos" in mio
+            assert mio.count('<span class="emoji">') >= 1, nombre
+
         cliente.post(f"{admin}/avanzar")
         sesion.refresh(r)
         assert r.estado == Estado.FINALIZADO
-        assert "¡Gracias por jugar!" in moviles["Ana"].get(f"/pantalla/{r.codigo}").text
+        final = moviles["Ana"].get(f"/pantalla/{r.codigo}").text
+        assert "¡Gracias por jugar!" in final
+        assert 'class="vitrina"' in final
     finally:
         for m in moviles.values():
             m.__exit__(None, None, None)

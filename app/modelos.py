@@ -47,6 +47,7 @@ class Regalingo(SQLModel, table=True):
     )
     top_n: int = Field(default=5, ge=1)  # cuántos salen en el podio
     puestos_revelados: int = 0  # cuántos puestos del podio se han mostrado ya (del último al 1.º)
+    trofeos_revelados: int = 0  # cuántos trofeos se han entregado ya en la ceremonia
     puntos_acierto: int = Field(default=2, ge=0)  # para cada jugador que acierta un regalo
     puntos_dueno_max: int = Field(default=5, ge=0)  # para el dueño si solo lo acierta uno
     creado_en: datetime = Field(default_factory=ahora)
@@ -63,6 +64,7 @@ class Jugador(SQLModel, table=True):
     nombre: str
     tipo: TipoJugador = Field(default=TipoJugador.MOVIL)
     token: str | None = Field(default=None, unique=True, index=True)  # cookie; nulo en los de papel
+    cambios_voto: int = 0  # veces que ha cambiado un voto desde el móvil (trofeo Veleta)
     unido_en: datetime = Field(default_factory=ahora)
 
 
@@ -109,9 +111,12 @@ class Voto(SQLModel, table=True):
     actualizado_en: datetime = Field(default_factory=ahora)
 
 
-class PremioEspecial(SQLModel, table=True):
+class Trofeo(SQLModel, table=True):
+    """Un trofeo especial ganado por un jugador. Se calculan al empezar la fase de premios."""
+
     id: int | None = Field(default=None, primary_key=True)
     regalingo_id: int = Field(foreign_key="regalingo.id", ondelete="CASCADE", index=True)
-    tipo: str  # clave del premio en el catálogo de premios (Fase 6)
+    clave: str  # clave del trofeo en el catálogo (app/trofeos.py)
     jugador_id: int = Field(foreign_key="jugador.id", ondelete="CASCADE")
-    orden: int = 0  # orden de entrega
+    detalle: str = ""  # por qué lo ha ganado, p. ej. «Fue el único que acertó el regalo 3»
+    orden: int = 0  # orden de entrega en la ceremonia (los que comparten trofeo, el mismo)
