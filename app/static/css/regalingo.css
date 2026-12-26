@@ -1098,3 +1098,18 @@ body.resumen main.container {
     animation: none;
   }
 }
+
+/* QR de acceso personal (recuperar el acceso de un jugador) */
+.acceso {
+  text-align: center;
+}
+.acceso img {
+  background: #fff;
+  border-radius: var(--pico-border-radius);
+  padding: 0.5rem;
+  max-width: 100%;
+  height: auto;
+}
+.enlace-acceso {
+  word-break: break-all;
+}

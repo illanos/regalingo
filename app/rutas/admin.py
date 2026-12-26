@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, Request, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app.fotos import ErrorFoto
@@ -12,6 +12,7 @@ from app.inscripcion import (
     anadir_regalos_admin,
     borrar_jugador,
     borrar_regalo,
+    crear_enlace_recuperacion,
     renombrar_jugador,
 )
 from app.modelos import Estado, Regalingo, TipoJugador
@@ -43,7 +44,16 @@ from app.votacion import (
 from app.resumen import poner_en_pantalla, resumen_jugador, siguiente_en_pantalla
 from app.tombola import deshacer_sacado, empezar_tombola, marcar_sacado
 from app.trofeos import entregar_siguiente_trofeo
-from app.web import AjustesApp, RegalingoAdmin, Sesion, leer_fotos, plantillas, url_jugadores
+from app.web import (
+    AjustesApp,
+    RegalingoAdmin,
+    Sesion,
+    leer_fotos,
+    plantillas,
+    png_qr,
+    url_jugadores,
+    url_recuperacion,
+)
 
 router = APIRouter(prefix="/admin/{admin_token}")
 
@@ -176,6 +186,58 @@ def borrar(
     except ErrorPartida as e:
         return _panel(request, sesion, ajustes, regalingo, error=str(e))
     return _volver(regalingo)
+
+
+# --- Recuperar el acceso de un jugador ---
+
+
+@router.post("/acceso")
+def nuevo_acceso(
+    request: Request,
+    sesion: Sesion,
+    ajustes: AjustesApp,
+    regalingo: RegalingoAdmin,
+    jugador_id: Annotated[int, Form()],
+):
+    try:
+        crear_enlace_recuperacion(sesion, regalingo, jugador_id)
+    except ErrorPartida as e:
+        return _panel(request, sesion, ajustes, regalingo, error=str(e))
+    return RedirectResponse(f"/admin/{regalingo.admin_token}/acceso/{jugador_id}", status_code=303)
+
+
+@router.get("/acceso/{jugador_id}", response_class=HTMLResponse)
+def ver_acceso(
+    request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: RegalingoAdmin, jugador_id: int
+):
+    """QR personal para que el jugador lo escanee con su móvil nuevo. Se actualiza solo
+    y avisa cuando el jugador ya ha entrado."""
+    try:
+        jugador = obtener_jugador(sesion, regalingo, jugador_id)
+    except ErrorPartida:
+        return _volver(regalingo)
+    if jugador.tipo != TipoJugador.MOVIL:
+        return _volver(regalingo)
+    return plantillas.TemplateResponse(
+        request,
+        "admin/acceso.html",
+        {
+            "regalingo": regalingo,
+            "jugador": jugador,
+            "url": url_recuperacion(ajustes, regalingo, jugador) if jugador.token_recuperacion else None,
+        },
+    )
+
+
+@router.get("/acceso/{jugador_id}/qr.png")
+def qr_acceso(sesion: Sesion, ajustes: AjustesApp, regalingo: RegalingoAdmin, jugador_id: int):
+    try:
+        jugador = obtener_jugador(sesion, regalingo, jugador_id)
+    except ErrorPartida:
+        raise HTTPException(404) from None
+    if not jugador.token_recuperacion:
+        raise HTTPException(404)
+    return png_qr(url_recuperacion(ajustes, regalingo, jugador))
 
 
 # --- Regalos ---

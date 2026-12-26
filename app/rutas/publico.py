@@ -1,16 +1,13 @@
 """Páginas públicas de un regalingo: la pantalla de juego y el QR para unirse."""
 
-import io
-
-import qrcode
 from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse
 
 from app.modelos import Estado, Jugador, Regalo
 from app.partida import contar, jugadores, regalos, votos_que_faltan
 from app.resumen import orden_del_pase, resumen_jugador
 from app.revelacion import contexto_resultados
-from app.web import AjustesApp, RegalingoPublico, Sesion, plantillas, url_jugadores
+from app.web import AjustesApp, RegalingoPublico, Sesion, plantillas, png_qr, url_jugadores
 
 router = APIRouter()
 
@@ -47,7 +44,4 @@ def pantalla(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: R
 
 @router.get("/r/{codigo}/qr.png")
 def qr(ajustes: AjustesApp, regalingo: RegalingoPublico):
-    imagen = qrcode.make(url_jugadores(ajustes, regalingo), box_size=10, border=2)
-    datos = io.BytesIO()
-    imagen.save(datos, format="PNG")
-    return Response(datos.getvalue(), media_type="image/png")
+    return png_qr(url_jugadores(ajustes, regalingo))

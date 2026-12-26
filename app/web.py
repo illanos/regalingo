@@ -1,9 +1,11 @@
 """Piezas comunes de las páginas web: plantillas y dependencias de FastAPI."""
 
+import io
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request, UploadFile
+import qrcode
+from fastapi import Depends, HTTPException, Request, Response, UploadFile
 from fastapi.templating import Jinja2Templates
 from starlette.datastructures import UploadFile as ArchivoSubido
 from sqlmodel import Session, select
@@ -12,7 +14,7 @@ from app.animales import animal_del_puesto
 from app.bd import obtener_sesion
 from app.config import Ajustes
 from app.fotos import ErrorFoto
-from app.modelos import Regalingo
+from app.modelos import Jugador, Regalingo
 from app.partida import NOMBRES_ESTADO, buscar_por_codigo
 from app.red import detectar_ip_local, url_publica
 
@@ -46,6 +48,18 @@ def es_local(request: Request, ajustes: Ajustes) -> bool:
 def url_jugadores(ajustes: Ajustes, regalingo: Regalingo) -> str:
     """Dirección para unirse a un regalingo: la que lleva el QR."""
     return f"{url_publica(ajustes)}/r/{regalingo.codigo}"
+
+
+def url_recuperacion(ajustes: Ajustes, regalingo: Regalingo, jugador: Jugador) -> str:
+    """Enlace de un solo uso para que un jugador recupere su acceso (ver inscripcion.recuperar_acceso)."""
+    return f"{url_jugadores(ajustes, regalingo)}/entrar/{jugador.token_recuperacion}"
+
+
+def png_qr(texto: str) -> Response:
+    imagen = qrcode.make(texto, box_size=10, border=2)
+    datos = io.BytesIO()
+    imagen.save(datos, format="PNG")
+    return Response(datos.getvalue(), media_type="image/png", headers={"Cache-Control": "no-store"})
 
 
 def regalingo_por_token(admin_token: str, sesion: Sesion) -> Regalingo:

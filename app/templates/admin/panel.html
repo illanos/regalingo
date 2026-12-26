@@ -37,6 +37,12 @@
                 <button type="submit" class="secondary">Renombrar</button>
               </fieldset>
             </form>
+            {% if j.tipo == "movil" %}
+            <form method="post" action="/admin/{{ regalingo.admin_token }}/acceso">
+              <input type="hidden" name="jugador_id" value="{{ j.id }}">
+              <button type="submit" class="outline">📱 QR de acceso</button>
+            </form>
+            {% endif %}
             {% if inscripcion %}
             <form method="post" action="/admin/{{ regalingo.admin_token }}/jugadores/{{ j.id }}/borrar">
               <button type="submit" class="outline secondary"
@@ -304,6 +310,20 @@
   <p>Enlace para los jugadores: <a href="{{ url_jugadores }}">{{ url_jugadores }}</a></p>
   <p><strong>Guarda el enlace de esta página:</strong> es el único acceso al panel del administrador.
     Desde este portátil también lo encuentras en la <a href="/">página de inicio</a>.</p>
+  {% set con_movil = jugadores | selectattr("tipo", "equalto", "movil") | list %}
+  {% if con_movil %}
+  <form method="post" action="/admin/{{ regalingo.admin_token }}/acceso">
+    <label for="acceso-jugador">¿Alguien ha cambiado de móvil o de navegador, o ha perdido el acceso?
+      Dale su QR de acceso:</label>
+    <fieldset role="group">
+      <select id="acceso-jugador" name="jugador_id" required>
+        <option value="" selected disabled>Elige el jugador</option>
+        {% for j in con_movil %}<option value="{{ j.id }}">{{ j.nombre }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="secondary">📱 QR de acceso</button>
+    </fieldset>
+  </form>
+  {% endif %}
   {% if regalingo.estado != "finalizado" %}
   <form method="post" action="/admin/{{ regalingo.admin_token }}/ajustes">
     <label>Nombre <input name="nombre" value="{{ regalingo.nombre }}" required></label>

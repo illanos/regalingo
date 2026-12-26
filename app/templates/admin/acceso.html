@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Acceso de {{ jugador.nombre }} · {{ regalingo.nombre }}{% endblock %}
+{% block contenido %}
+<hgroup>
+  <h1>📱 Acceso de {{ jugador.nombre }}</h1>
+  <p>{{ regalingo.nombre }} · recuperar el acceso desde otro móvil o navegador</p>
+</hgroup>
+
+<div id="acceso" data-refresco="2">
+  {% if url %}
+  <article class="acceso">
+    <img src="/admin/{{ regalingo.admin_token }}/acceso/{{ jugador.id }}/qr.png?{{ jugador.token_recuperacion[:6] }}"
+         alt="QR de acceso de {{ jugador.nombre }}" width="300" height="300">
+    <p>Enséñale este QR a <strong>{{ jugador.nombre }}</strong> para que lo escanee con la cámara del móvil.</p>
+    <p><small>O mándale el enlace, solo a esa persona:
+      <a href="{{ url }}" class="enlace-acceso" target="_blank" rel="noopener">{{ url }}</a></small></p>
+    <p><small>Sirve una sola vez. Al usarlo, el navegador que tenía antes {{ jugador.nombre }} pierde el acceso.</small></p>
+  </article>
+  {% else %}
+  <article>
+    <p class="aviso" role="status">✓ {{ jugador.nombre }} ya ha entrado con su QR.</p>
+    <form method="post" action="/admin/{{ regalingo.admin_token }}/acceso">
+      <input type="hidden" name="jugador_id" value="{{ jugador.id }}">
+      <button type="submit" class="secondary outline">Generar otro QR</button>
+    </form>
+  </article>
+  {% endif %}
+</div>
+
+<a href="/admin/{{ regalingo.admin_token }}" role="button" class="secondary">Volver al panel</a>
+{% endblock %}
