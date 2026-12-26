@@ -21,6 +21,19 @@ function enUso(zona) {
   });
 }
 
+// Los avisos puntuales (data-aviso, p. ej. «¡Has votado todos los regalos!») hablan
+// de cómo estaba la partida al cargar la página. Si la partida cambia (por ejemplo,
+// de fase), ya no valen: se quitan, pero no antes de dejar tiempo para leerlos.
+const cargada = Date.now();
+const LECTURA_MS = 8000;
+
+function quitarAvisos() {
+  const quitar = () => document.querySelectorAll("[data-aviso]").forEach((aviso) => aviso.remove());
+  const falta = LECTURA_MS - (Date.now() - cargada);
+  if (falta > 0) setTimeout(quitar, falta);
+  else quitar();
+}
+
 document.querySelectorAll("[data-refresco]").forEach((zona) => {
   const ms = Number(zona.dataset.refresco) * 1000;
   setInterval(async () => {
@@ -30,7 +43,10 @@ document.querySelectorAll("[data-refresco]").forEach((zona) => {
       if (!respuesta.ok) return;
       const pagina = new DOMParser().parseFromString(await respuesta.text(), "text/html");
       const nueva = pagina.getElementById(zona.id);
-      if (nueva && nueva.innerHTML !== zona.innerHTML) zona.innerHTML = nueva.innerHTML;
+      if (nueva && nueva.innerHTML !== zona.innerHTML) {
+        zona.innerHTML = nueva.innerHTML;
+        quitarAvisos();
+      }
     } catch {
       // Sin conexión momentánea: se reintenta en el siguiente ciclo.
     }

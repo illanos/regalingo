@@ -186,3 +186,13 @@ def test_partida_completa_de_inscripcion(cliente, movil, nuevo, sesion):
     sesion.refresh(r)
     assert r.estado == Estado.VOTACION
     assert "Has votado 0 de 2" in movil.get(f"/r/{r.codigo}").text
+
+
+def test_los_avisos_puntuales_se_pueden_quitar_al_cambiar_la_partida(movil, nuevo):
+    """refresco.js quita los avisos con data-aviso cuando cambia la partida (p. ej. de fase),
+    para que «Puedes cambiar tus votos» no siga ahí en la entrega de premios."""
+    r = nuevo()
+    unirse(movil, r)
+    pagina = movil.get(f"/r/{r.codigo}", params={"aviso": "¡Has votado todos los regalos!"}).text
+    assert 'data-aviso>¡Has votado todos los regalos!</p>' in pagina
+    assert "quitarAvisos" in movil.get("/static/js/refresco.js").text

@@ -7,7 +7,7 @@
   {% if siguiente %}<a href="/r/{{ regalingo.codigo }}/regalo/{{ siguiente.numero }}">{{ siguiente.numero }} →</a>{% else %}<span></span>{% endif %}
 </nav>
 
-{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+{% if aviso %}<p class="aviso" role="status" data-aviso>{{ aviso }}</p>{% endif %}
 
 <h1>Regalo {{ regalo.numero }}</h1>
 {% if regalo.foto %}
