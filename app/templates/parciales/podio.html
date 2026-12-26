@@ -7,8 +7,8 @@
     {% set animal = animal_del_puesto(f.puesto) %}
     <span class="animal" title="{{ animal.nombre }}">{{ animal.emoji }}<span class="puesto-num">{{ f.puesto }}.º</span></span>
     <span class="nombre">{{ nombres[f.jugador_id] }}</span>
-    <span class="puntos">{{ f.puntos }} puntos</span>
-    <small>{{ f.aciertos }} aciertos{% if f.puntos_dueno %} · {{ f.puntos_dueno }} por su regalo{% endif %}</small>
+    <span class="puntos">{{ f.puntos|cuantos("punto") }}</span>
+    <small>{{ f.aciertos|cuantos("acierto") }}{% if f.puntos_dueno %} · {{ f.puntos_dueno }} por su regalo{% endif %}</small>
   </li>
   {% endfor %}
 </ol>

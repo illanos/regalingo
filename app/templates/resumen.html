@@ -69,7 +69,7 @@
         {% for n, veces in m.sospechosos %}<li>{{ n }}{% if veces > 1 %} ×{{ veces }}{% endif %}</li>{% endfor %}
       </ul>
       {% endif %}
-      {% if m.puntos %}<p class="detalle animar">+{{ m.puntos }} puntos por tu regalo</p>{% endif %}
+      {% if m.puntos %}<p class="detalle animar">+{{ m.puntos|cuantos("punto") }} por tu regalo</p>{% endif %}
       <button type="button" class="siguiente animar">Seguir ➜</button>
     </div>
   </section>
@@ -114,7 +114,7 @@
     <div class="contenido">
       <div class="emoji-grande animar">🎉</div>
       <h2 class="animar">¡Gracias por jugar, {{ r.jugador.nombre }}!</h2>
-      <p class="animar">{{ r.fila.puesto }}.º · {{ r.fila.puntos }} puntos · {{ r.aciertos }} aciertos{% if r.trofeos %} · {{ r.trofeos|length }} {{ "trofeo" if r.trofeos|length == 1 else "trofeos" }}{% endif %}{% if r.premios %} · {{ r.premios.total }} {{ "premio" if r.premios.total == 1 else "premios" }}{% endif %}</p>
+      <p class="animar">{{ r.fila.puesto }}.º · {{ r.fila.puntos|cuantos("punto") }} · {{ r.aciertos|cuantos("acierto") }}{% if r.trofeos %} · {{ r.trofeos|length }} {{ "trofeo" if r.trofeos|length == 1 else "trofeos" }}{% endif %}{% if r.premios %} · {{ r.premios.total }} {{ "premio" if r.premios.total == 1 else "premios" }}{% endif %}</p>
       <button type="button" class="volver-a-ver animar">↺ Volver a verlo</button>
       <a href="{{ volver }}" class="secondary animar" role="button">{{ "Volver" if tu else "Volver al panel" }}</a>
     </div>

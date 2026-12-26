@@ -22,6 +22,16 @@ plantillas = Jinja2Templates(directory=Path(__file__).resolve().parent / "templa
 plantillas.env.globals["NOMBRES_ESTADO"] = NOMBRES_ESTADO
 plantillas.env.globals["animal_del_puesto"] = animal_del_puesto
 
+
+def cuantos(n: int, singular: str, plural: str | None = None) -> str:
+    """«1 punto», «2 puntos», «1 jugador», «3 jugadores». En plantillas: {{ n|cuantos("punto") }}."""
+    if plural is None:
+        plural = singular + ("s" if singular[-1] in "aeiouáéó" else "es")
+    return f"{n} {singular if n == 1 else plural}"
+
+
+plantillas.env.filters["cuantos"] = cuantos
+
 Sesion = Annotated[Session, Depends(obtener_sesion)]
 
 

@@ -18,7 +18,7 @@
     <button type="submit">Unirme</button>
   </form>
 </article>
-<p><small>Ya hay {{ n_jugadores }} jugadores apuntados.
+<p><small>{% if n_jugadores == 1 %}Ya hay 1 jugador apuntado.{% elif n_jugadores %}Ya hay {{ n_jugadores }} jugadores apuntados.{% else %}Todavía no se ha apuntado nadie: ¡sé el primero!{% endif %}
   ¿Ya te habías unido desde otro móvil o navegador? Pide al administrador tu QR de acceso.</small></p>
 {% else %}
 <article>

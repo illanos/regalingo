@@ -15,7 +15,7 @@
       <p>Escanea el QR con el móvil para unirte</p>
       <p class="url-publica">{{ url_jugadores }}</p>
       <p>Código: <strong class="codigo">{{ regalingo.codigo }}</strong></p>
-      <p class="contadores">{{ n_jugadores }} jugadores · {{ n_regalos }} regalos</p>
+      <p class="contadores">{{ n_jugadores|cuantos("jugador") }} · {{ n_regalos|cuantos("regalo") }}</p>
       <ul class="chips">
         {% for j in jugadores %}<li>{{ j.nombre }}</li>{% endfor %}
       </ul>
