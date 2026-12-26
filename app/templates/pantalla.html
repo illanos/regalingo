@@ -56,7 +56,7 @@
       <small>{% set de = "sus" %}{% include "parciales/desglose_premios.html" %}</small>
     </div>
     {% if tombola.siguientes() %}
-    <p class="progreso-revelacion">Después:</p>
+    <p class="progreso-revelacion centrado">Después:</p>
     <ul class="trofeos-anteriores">
       {% for s in tombola.siguientes()[:8] %}<li>{{ s.nombre }} · <strong>{{ s.total }}</strong></li>{% endfor %}
     </ul>

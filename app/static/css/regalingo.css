@@ -636,3 +636,7 @@ article .foto-revelacion {
     animation: none;
   }
 }
+
+.centrado {
+  text-align: center;
+}
