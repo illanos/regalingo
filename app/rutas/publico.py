@@ -8,6 +8,7 @@ from fastapi.responses import HTMLResponse, Response
 
 from app.modelos import Estado, Jugador, Regalo
 from app.partida import contar, jugadores, regalos, votos_que_faltan
+from app.resumen import orden_del_pase, resumen_jugador
 from app.revelacion import contexto_resultados
 from app.web import AjustesApp, RegalingoPublico, Sesion, plantillas, url_jugadores
 
@@ -17,6 +18,13 @@ router = APIRouter()
 @router.get("/pantalla/{codigo}", response_class=HTMLResponse)
 def pantalla(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: RegalingoPublico):
     """Pantalla de juego para la tele o el proyector: sin controles, se actualiza sola."""
+    ficha, ficha_n = None, 0
+    if regalingo.estado == Estado.FINALIZADO and regalingo.resumen_en_pantalla is not None:
+        jugador = sesion.get(Jugador, regalingo.resumen_en_pantalla)
+        if jugador is not None:
+            ficha = resumen_jugador(sesion, regalingo, jugador)
+            orden = orden_del_pase(sesion, regalingo)
+            ficha_n = orden.index(jugador.id) + 1 if jugador.id in orden else 0
     return plantillas.TemplateResponse(
         request,
         "pantalla.html",
@@ -31,6 +39,8 @@ def pantalla(request: Request, sesion: Sesion, ajustes: AjustesApp, regalingo: R
             "n_jugadores": contar(sesion, Jugador, regalingo),
             "n_regalos": contar(sesion, Regalo, regalingo),
             "url_jugadores": url_jugadores(ajustes, regalingo),
+            "ficha": ficha,
+            "ficha_n": ficha_n,
         },
     )
 

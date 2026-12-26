@@ -53,6 +53,8 @@ class Regalingo(SQLModel, table=True):
     n_premios: int = Field(default=0, ge=0)  # premios físicos de la tómbola (0 = sin tómbola)
     porcentaje_podio: int = Field(default=60, ge=0, le=100)  # parte de los premios para el podio
     tombola_empezada: bool = False  # el administrador ha empezado a llamar a los jugadores
+    # Al final, el resumen de qué jugador se está enseñando en la pantalla de juego (pase de resúmenes).
+    resumen_en_pantalla: int | None = Field(default=None, foreign_key="jugador.id", ondelete="SET NULL")
     creado_en: datetime = Field(default_factory=ahora)
 
 
@@ -136,4 +138,4 @@ class Reparto(SQLModel, table=True):
     premios_podio: int = Field(default=0, ge=0)
     premios_trofeos: int = Field(default=0, ge=0)
     orden: int = 0  # turno en la tómbola
-    recogido: bool = False  # ya ha sacado sus premios de la bolsa
+    sacados: int = Field(default=0, ge=0)  # premios que ya ha sacado de la bolsa

@@ -374,7 +374,7 @@ div.foto-revelacion {
   border-radius: var(--pico-border-radius);
   background: var(--pico-card-sectioning-background-color);
 }
-.podio .medalla {
+.podio .animal {
   font-size: 1.5rem;
   min-width: 2.5rem;
 }
@@ -406,7 +406,7 @@ div.foto-revelacion {
 .pantalla .podio .puesto-1 .nombre {
   font-size: 2.75rem;
 }
-.pantalla .podio .medalla {
+.pantalla .podio .animal {
   font-size: 2.5rem;
   min-width: 4rem;
 }
@@ -942,6 +942,159 @@ body.resumen main.container {
 }
 @media (prefers-reduced-motion: reduce) {
   .boton-resumen {
+    animation: none;
+  }
+}
+
+.podio .animal {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+.podio .puesto-num {
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: var(--pico-muted-color);
+}
+.pantalla .podio .puesto-num {
+  font-size: 1rem;
+}
+.diapo .animal-nombre {
+  font-size: 1.3rem;
+  font-weight: bold;
+  margin-bottom: 0;
+}
+
+/* Página de resúmenes del administrador */
+.fichas-resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+.ficha-mini {
+  margin: 0;
+}
+.ficha-mini.en-pantalla {
+  box-shadow: 0 0 0 3px #6a3df0;
+}
+.ficha-mini .cabecera {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.ficha-mini .animal {
+  font-size: 2.5rem;
+}
+.trofeos-mini {
+  font-size: 1.5rem;
+  margin: 0.5rem 0;
+}
+.trofeos-mini .premios-mini {
+  font-size: 1rem;
+  font-weight: bold;
+  margin-left: 0.5rem;
+}
+.ficha-mini .acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.ficha-mini .acciones > * {
+  flex: 1;
+  margin: 0;
+}
+.ficha-mini .acciones form button {
+  width: 100%;
+  margin: 0;
+}
+.controles-pase .grid form button {
+  width: 100%;
+}
+
+/* Ficha del resumen en la pantalla de juego */
+.ficha-tele {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) 2fr;
+  gap: 2rem;
+  align-items: center;
+  padding: 2rem;
+  border-radius: 1.5rem;
+  background: linear-gradient(160deg, #6a3df0, #c2368e);
+  color: #fff;
+  animation: trofeo-entra 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.ficha-tele :is(h3, p, strong, small, li, ul) {
+  color: inherit;
+}
+.ficha-quien {
+  text-align: center;
+}
+.ficha-tele .animal-grande {
+  font-size: 8rem;
+  line-height: 1.1;
+}
+.ficha-tele .nombre {
+  font-size: 3rem;
+  font-weight: bold;
+}
+.ficha-tele .puesto {
+  font-size: 1.75rem;
+  font-weight: bold;
+}
+.ficha-tele section {
+  margin-bottom: 1.25rem;
+}
+.ficha-tele h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.6rem;
+}
+.ficha-tele p {
+  font-size: 1.3rem;
+}
+.ficha-tele .numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+}
+.ficha-tele .numeros li {
+  list-style: none;
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+.ficha-tele .numeros .acierto {
+  background: #fff;
+  color: #2b2140;
+}
+.ficha-tele .numeros .fallo {
+  background: rgba(255, 255, 255, 0.2);
+  text-decoration: line-through;
+}
+.trofeos-tele {
+  padding: 0;
+}
+.trofeos-tele li {
+  list-style: none;
+  font-size: 1.3rem;
+  margin-bottom: 0.4rem;
+}
+.trofeos-tele small {
+  opacity: 0.85;
+}
+@media (max-width: 768px) {
+  .ficha-tele {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ficha-tele {
     animation: none;
   }
 }

@@ -187,13 +187,11 @@
 
   {% if regalingo.estado == "finalizado" %}
   <article>
-    <header><strong>Resumen de cada jugador</strong></header>
-    <p><small>Cada jugador con móvil ve el suyo en el móvil. Los de papel no tienen: ábrelo aquí o en la tele y enséñaselo.</small></p>
-    <ul class="chips">
-      {% for j in jugadores %}
-      <li><a href="/admin/{{ regalingo.admin_token }}/resumen/{{ j.id }}" target="_blank">{{ j.nombre }}{% if j.tipo == "papel" %} 📝{% endif %}</a></li>
-      {% endfor %}
-    </ul>
+    <header><strong>Resúmenes de los jugadores</strong></header>
+    <p><a href="/admin/{{ regalingo.admin_token }}/resumenes" role="button" class="boton-resumen">📋 Ver los resúmenes de todos</a></p>
+    {% set en_pantalla = (jugadores | selectattr("id", "equalto", regalingo.resumen_en_pantalla) | map(attribute="nombre") | first) %}
+    {% set volver = "panel" %}
+    {% include "parciales/controles_pase.html" %}
   </article>
   {% endif %}
 
@@ -240,14 +238,16 @@
   {% if tombola %}
   <article class="bloque-tombola">
     <header><strong>Tómbola</strong> · {{ tombola.total_premios }} premios ·
-      {{ tombola.recogidos }} de {{ tombola.turnos|length }} jugadores han sacado los suyos</header>
-    {% if regalingo.estado == "premios" and tombola.actual %}
+      {% if en_tombola %}ronda {{ tombola.ronda_actual }} de {{ tombola.n_rondas }} · {% endif %}quedan {{ tombola.quedan }} en la bolsa</header>
+    {% if regalingo.estado == "premios" %}
+      {% if en_tombola and tombola.actual %}
       {% set t = tombola.actual %}
-      {% if en_tombola %}
-      <p>Turno de <strong>{{ t.nombre }}</strong>: saca {{ t.total }} {{ "premio" if t.total == 1 else "premios" }} de la bolsa.</p>
-      <form method="post" action="/admin/{{ regalingo.admin_token }}/tombola/recogido">
-        <button type="submit">✓ {{ t.nombre }} ya {{ "lo" if t.total == 1 else "los" }} ha sacado</button>
+      <p>Turno de <strong>{{ t.nombre }}</strong>: saca su premio {{ t.sacados + 1 }} de {{ t.total }}.</p>
+      <form method="post" action="/admin/{{ regalingo.admin_token }}/tombola/sacado">
+        <button type="submit">✓ {{ t.nombre }} ha sacado un premio</button>
       </form>
+      {% elif en_tombola %}
+      <p>🎉 Ya se han repartido todos los premios.</p>
       {% elif podio.completo and trofeos.completa %}
       <form method="post" action="/admin/{{ regalingo.admin_token }}/tombola/empezar">
         <button type="submit">🎟️ Empezar la tómbola</button>
@@ -255,16 +255,23 @@
       {% else %}
       <p><small>La tómbola empieza cuando termines el podio y los trofeos.</small></p>
       {% endif %}
+      {% if en_tombola and tombola.sacados %}
+      <form method="post" action="/admin/{{ regalingo.admin_token }}/tombola/deshacer">
+        <button type="submit" class="secondary outline">↶ Deshacer el último</button>
+      </form>
+      {% endif %}
     {% endif %}
+    <p><small>Por rondas: en cada ronda, cada jugador al que le quedan premios saca uno, por orden de clasificación.</small></p>
     <div class="overflow-auto">
     <table class="tabla-tombola">
-      <thead><tr><th>Turno</th><th>Jugador</th><th>Podio</th><th>Trofeos</th><th>Total</th><th></th></tr></thead>
+      <thead><tr><th>Jugador</th><th>Podio</th><th>Trofeos</th><th>Total</th><th>Sacados</th></tr></thead>
       <tbody>
         {% for t in tombola.turnos %}
-        <tr class="{{ 'recogido' if t.recogido else ('actual' if en_tombola and t == tombola.actual else '') }}">
-          <td>{{ loop.index }}</td><td>{{ t.nombre }}</td><td>{{ t.premios_podio }}</td><td>{{ t.premios_trofeos }}</td>
+        {% set es_actual = en_tombola and tombola.actual and t.jugador_id == tombola.actual.jugador_id %}
+        <tr class="{{ 'recogido' if t.completo else ('actual' if es_actual else '') }}">
+          <td>{{ t.nombre }}{% if es_actual %} ←{% endif %}</td><td>{{ t.premios_podio }}</td><td>{{ t.premios_trofeos }}</td>
           <td><strong>{{ t.total }}</strong></td>
-          <td>{% if t.recogido %}✓{% elif en_tombola and t == tombola.actual %}← ahora{% endif %}</td>
+          <td><progress value="{{ t.sacados }}" max="{{ t.total }}"></progress> {{ t.sacados }}/{{ t.total }}{% if t.completo %} ✓{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>

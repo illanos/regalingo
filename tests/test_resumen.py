@@ -5,8 +5,9 @@ from sqlmodel import Session
 
 from app.bd import crear_motor, crear_tablas
 from app.partida import avanzar
-from app.resumen import resumen_jugador
-from app.tombola import empezar_tombola, marcar_recogido, tombola
+from app.partida import ErrorPartida
+from app.resumen import orden_del_pase, poner_en_pantalla, resumen_jugador, siguiente_en_pantalla
+from app.tombola import empezar_tombola, marcar_sacado, tombola
 from tests.test_tombola import preparar, terminar_ceremonia
 
 
@@ -26,7 +27,7 @@ def terminada(sesion, ajustes):
     terminar_ceremonia(sesion, r)
     empezar_tombola(sesion, r)
     while not tombola(sesion, r).completa:
-        marcar_recogido(sesion, r)
+        marcar_sacado(sesion, r)
     avanzar(sesion, r)
     return r, dict(zip(["Ana", "Bea", "Carlos", "Dani"], js, strict=True))
 
@@ -39,7 +40,7 @@ def test_resumen_de_quien_lo_acierta_todo(sesion, terminada):
     assert res.aciertos == 3 and res.frase_aciertos.startswith("¡Pleno!")
     assert all(a.acierto and a.votado == a.dueno for a in res.adivinanzas)
     assert res.frase_puesto == "¡Has ganado el Regalingo!"
-    assert res.medalla == "🥇"
+    assert res.animal.emoji == "🐘"
     # Su regalo lo adivinaron Bea y Carlos; Dani no votó.
     assert res.mi_regalo.acertantes == ["Bea", "Carlos"]
     assert res.mi_regalo.sospechosos == []
@@ -65,6 +66,28 @@ def test_sin_tombola(sesion, ajustes):
     avanzar(sesion, r)
     res = resumen_jugador(sesion, r, js[0])
     assert not res.hay_tombola and res.premios is None
+
+
+def test_pase_de_resumenes_del_ultimo_al_primero(sesion, terminada):
+    r, js = terminada
+    orden = orden_del_pase(sesion, r)
+    assert orden[-1] in (js["Ana"].id, js["Bea"].id, js["Carlos"].id)  # empatados en el 1.º
+    assert orden[0] == js["Dani"].id  # último
+    siguiente_en_pantalla(sesion, r)
+    assert r.resumen_en_pantalla == orden[0]
+    siguiente_en_pantalla(sesion, r)
+    assert r.resumen_en_pantalla == orden[1]
+    poner_en_pantalla(sesion, r, orden[-1])
+    siguiente_en_pantalla(sesion, r)
+    assert r.resumen_en_pantalla is None  # después del último, se quita
+    with pytest.raises(ErrorPartida):
+        poner_en_pantalla(sesion, r, 9999)
+
+
+def test_el_pase_solo_al_terminar(sesion, ajustes):
+    r, _ = preparar(sesion, ajustes)
+    with pytest.raises(ErrorPartida, match="al terminar"):
+        siguiente_en_pantalla(sesion, r)
 
 
 # --- Web ---

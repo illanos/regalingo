@@ -16,7 +16,8 @@
 
   <section class="diapo diapo-puesto" id="diapo-puesto" {% if r.en_el_podio %}data-confeti{% endif %}>
     <div class="contenido">
-      <div class="emoji-grande animar">{{ r.medalla }}</div>
+      <div class="emoji-grande animar" title="{{ r.animal.nombre }}">{{ r.animal.emoji }}</div>
+      <p class="animal-nombre animar">¡Eres {{ r.animal.con_articulo }}!</p>
       <p class="puesto animar">{{ r.fila.puesto }}.º <small>de {{ r.n_jugadores }}</small></p>
       <p class="frase animar">{{ r.frase_puesto }}</p>
       <p class="cifra animar"><span data-contar="{{ r.fila.puntos }}">{{ r.fila.puntos }}</span> puntos</p>

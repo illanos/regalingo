@@ -4,7 +4,7 @@
   <thead><tr><th>Puesto</th><th>Jugador</th><th>Puntos</th><th>Aciertos</th><th>Por su regalo</th></tr></thead>
   <tbody>
   {% for f in podio.filas %}
-    <tr><td>{{ f.puesto }}.º</td><td>{{ nombres[f.jugador_id] }}</td><td><strong>{{ f.puntos }}</strong></td>
+    <tr><td><span title="{{ animal_del_puesto(f.puesto).nombre }}">{{ animal_del_puesto(f.puesto).emoji }}</span> {{ f.puesto }}.º</td><td>{{ nombres[f.jugador_id] }}</td><td><strong>{{ f.puntos }}</strong></td>
       <td>{{ f.aciertos }}</td><td>{{ f.puntos_dueno }}</td></tr>
   {% endfor %}
   </tbody>

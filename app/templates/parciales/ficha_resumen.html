@@ -1,0 +1,39 @@
+{# El resumen de un jugador en la pantalla de juego, de un vistazo. Necesita `ficha` (app.resumen.Resumen). #}
+{% set r = ficha %}
+<div class="ficha-tele" id="ficha-{{ r.jugador.id }}">
+  <div class="ficha-quien">
+    <div class="animal-grande" title="{{ r.animal.nombre }}">{{ r.animal.emoji }}</div>
+    <div class="nombre">{{ r.jugador.nombre }}</div>
+    <p class="puesto">{{ r.fila.puesto }}.º · {{ r.fila.puntos }} puntos</p>
+    <p>¡{{ r.animal.con_articulo|capitalize }}!</p>
+  </div>
+  <div class="ficha-datos">
+    {% if r.adivinanzas %}
+    <section>
+      <h3>🔍 Adivinó {{ r.aciertos }} de {{ r.adivinanzas|length }}</h3>
+      <ul class="numeros">
+        {% for a in r.adivinanzas %}<li class="{{ 'acierto' if a.acierto else 'fallo' }}" title="De {{ a.dueno }}">{{ a.regalo.numero }}</li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    {% if r.mi_regalo %}
+    <section>
+      <h3>🎁 Su regalo (n.º {{ r.mi_regalo.regalo.numero }})</h3>
+      <p>{% if r.mi_regalo.acertantes %}Lo adivinaron {{ r.mi_regalo.acertantes|join(", ") }}{% else %}¡Nadie lo adivinó!{% endif %}</p>
+    </section>
+    {% endif %}
+    {% if r.trofeos %}
+    <section>
+      <h3>🏅 {{ "Trofeo" if r.trofeos|length == 1 else "Trofeos" }}</h3>
+      <ul class="trofeos-tele">
+        {% for tipo, detalle in r.trofeos %}<li><span class="emoji">{{ tipo.emoji }}</span> <strong>{{ tipo.titulo }}</strong> <small>{{ detalle }}</small></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    {% if r.premios %}
+    <section>
+      <h3>🎟️ {{ r.premios.total }} {{ "premio" if r.premios.total == 1 else "premios" }} de la tómbola</h3>
+    </section>
+    {% endif %}
+  </div>
+</div>

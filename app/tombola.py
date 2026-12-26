@@ -1,5 +1,9 @@
 """Tómbola: reparto de los premios físicos y turnos para sacarlos de la bolsa.
 
+Se saca por rondas: en cada ronda, cada jugador al que aún le quedan premios
+saca uno, por orden de clasificación. Así nadie espera mucho y quien tiene
+más premios sigue sacando al final.
+
 Reglas (con X premios, J jugadores y T trofeos; cada trofeo de cada jugador
 cuenta como uno, así que un trofeo compartido da premios a cada ganador):
 
@@ -142,47 +146,91 @@ def calcular_reparto(sesion: Session, regalingo: Regalingo) -> None:
 
 @dataclass
 class Turno:
+    """Lo que le toca a un jugador en la tómbola y cuántos premios lleva sacados."""
+
     jugador_id: int
     nombre: str
     premios_podio: int
     premios_trofeos: int
-    recogido: bool
+    sacados: int
+    orden: int
 
     @property
     def total(self) -> int:
         return self.premios_podio + self.premios_trofeos
 
+    @property
+    def completo(self) -> bool:
+        return self.sacados >= self.total
+
 
 @dataclass
 class Tombola:
+    """La tómbola se juega por rondas: en cada ronda, cada jugador al que aún le
+    quedan premios saca uno, por orden de clasificación."""
+
     turnos: list[Turno] = field(default_factory=list)
+
+    def cola(self) -> list[tuple[int, Turno]]:
+        """Los premios que quedan por sacar, en orden: (ronda, jugador)."""
+        pendientes = [
+            (ronda, t) for t in self.turnos for ronda in range(t.sacados + 1, t.total + 1)
+        ]
+        return sorted(pendientes, key=lambda x: (x[0], x[1].orden))
 
     @property
     def actual(self) -> Turno | None:
-        return next((t for t in self.turnos if not t.recogido), None)
+        cola = self.cola()
+        return cola[0][1] if cola else None
+
+    @property
+    def ronda_actual(self) -> int:
+        cola = self.cola()
+        return cola[0][0] if cola else self.n_rondas
+
+    @property
+    def n_rondas(self) -> int:
+        return max((t.total for t in self.turnos), default=0)
 
     @property
     def completa(self) -> bool:
         return self.actual is None
 
     @property
-    def recogidos(self) -> int:
-        return sum(1 for t in self.turnos if t.recogido)
-
-    @property
     def total_premios(self) -> int:
         return sum(t.total for t in self.turnos)
 
-    def siguientes(self) -> list[Turno]:
-        return [t for t in self.turnos if not t.recogido][1:]
+    @property
+    def sacados(self) -> int:
+        return sum(t.sacados for t in self.turnos)
+
+    @property
+    def quedan(self) -> int:
+        return self.total_premios - self.sacados
+
+    def en_esta_ronda(self) -> list[Turno]:
+        """Quién saca después del actual en esta misma ronda."""
+        ronda = self.ronda_actual
+        return [t for r, t in self.cola()[1:] if r == ronda]
+
+    def siguiente_ronda(self) -> list[Turno]:
+        ronda = self.ronda_actual + 1
+        return [t for r, t in self.cola() if r == ronda]
 
     def de_jugador(self, jugador_id: int) -> Turno | None:
         return next((t for t in self.turnos if t.jugador_id == jugador_id), None)
 
     def antes_que(self, jugador_id: int) -> int:
-        """Cuántas personas sacan premios antes que este jugador."""
-        pendientes = [t.jugador_id for t in self.turnos if not t.recogido]
-        return pendientes.index(jugador_id) if jugador_id in pendientes else 0
+        """Cuántos turnos faltan para que le toque a este jugador (0 si le toca ya)."""
+        for i, (_, t) in enumerate(self.cola()):
+            if t.jugador_id == jugador_id:
+                return i
+        return 0
+
+    def ultimo_sacado(self) -> Turno | None:
+        """El jugador que sacó el último premio (para poder deshacerlo)."""
+        sacados = [(ronda, t) for t in self.turnos for ronda in range(1, t.sacados + 1)]
+        return max(sacados, key=lambda x: (x[0], x[1].orden))[1] if sacados else None
 
 
 def tombola(sesion: Session, regalingo: Regalingo) -> Tombola | None:
@@ -197,7 +245,7 @@ def tombola(sesion: Session, regalingo: Regalingo) -> Tombola | None:
         return None
     return Tombola(
         [
-            Turno(r.jugador_id, nombres.get(r.jugador_id, "?"), r.premios_podio, r.premios_trofeos, r.recogido)
+            Turno(r.jugador_id, nombres.get(r.jugador_id, "?"), r.premios_podio, r.premios_trofeos, r.sacados, r.orden)
             for r in filas
         ]
     )
@@ -229,8 +277,14 @@ def empezar_tombola(sesion: Session, regalingo: Regalingo) -> None:
     sesion.commit()
 
 
-def marcar_recogido(sesion: Session, regalingo: Regalingo) -> None:
-    """El jugador del turno actual ya ha sacado sus premios: pasa al siguiente."""
+def _fila(sesion: Session, regalingo: Regalingo, jugador_id: int) -> Reparto:
+    return sesion.exec(
+        select(Reparto).where(Reparto.regalingo_id == regalingo.id, Reparto.jugador_id == jugador_id)
+    ).one()
+
+
+def marcar_sacado(sesion: Session, regalingo: Regalingo) -> None:
+    """El jugador del turno ha sacado un premio de la bolsa: pasa al siguiente turno."""
     from app.partida import ErrorPartida
 
     t = _exigir_tombola(sesion, regalingo)
@@ -239,9 +293,21 @@ def marcar_recogido(sesion: Session, regalingo: Regalingo) -> None:
     actual = t.actual
     if actual is None:
         raise ErrorPartida("Ya se han repartido todos los premios.")
-    fila = sesion.exec(
-        select(Reparto).where(Reparto.regalingo_id == regalingo.id, Reparto.jugador_id == actual.jugador_id)
-    ).one()
-    fila.recogido = True
+    fila = _fila(sesion, regalingo, actual.jugador_id)
+    fila.sacados += 1
+    sesion.add(fila)
+    sesion.commit()
+
+
+def deshacer_sacado(sesion: Session, regalingo: Regalingo) -> None:
+    """Deshace el último premio marcado como sacado (por si se pulsó sin querer)."""
+    from app.partida import ErrorPartida
+
+    t = _exigir_tombola(sesion, regalingo)
+    ultimo = t.ultimo_sacado()
+    if ultimo is None:
+        raise ErrorPartida("Aún no se ha sacado ningún premio.")
+    fila = _fila(sesion, regalingo, ultimo.jugador_id)
+    fila.sacados -= 1
     sesion.add(fila)
     sesion.commit()

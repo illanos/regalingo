@@ -10,7 +10,18 @@ from app.inscripcion import alta_jugador_papel, anadir_regalos_admin, unir_jugad
 from app.modelos import Estado
 from app.partida import ErrorPartida, actualizar_ajustes, avanzar, crear_regalingo, paso_siguiente, regalos
 from app.revelacion import clasificacion, mostrar_siguiente_puesto, podio, revelar
-from app.tombola import Premios, empezar_tombola, marcar_recogido, premios_del_podio, premios_por_puesto, repartir_premios, tombola
+from app.tombola import (
+    Premios,
+    Tombola,
+    Turno,
+    deshacer_sacado,
+    empezar_tombola,
+    marcar_sacado,
+    premios_del_podio,
+    premios_por_puesto,
+    repartir_premios,
+    tombola,
+)
 from app.trofeos import ceremonia, entregar_siguiente_trofeo
 from app.votacion import votar
 
@@ -173,28 +184,48 @@ def test_sin_premios_no_hay_tombola(sesion, ajustes):
     assert tombola(sesion, r) is None
 
 
+def test_rondas_de_la_tombola():
+    """En cada ronda, cada uno al que le quedan premios saca uno, por orden de clasificación."""
+    t = Tombola([Turno(1, "Ana", 2, 1, 0, 1), Turno(2, "Bea", 1, 1, 0, 2), Turno(3, "Carlos", 0, 1, 0, 3)])
+    assert [x.nombre for _, x in t.cola()] == ["Ana", "Bea", "Carlos", "Ana", "Bea", "Ana"]
+    assert (t.ronda_actual, t.n_rondas, t.quedan) == (1, 3, 6)
+    assert [x.nombre for x in t.en_esta_ronda()] == ["Bea", "Carlos"]
+    assert [x.nombre for x in t.siguiente_ronda()] == ["Ana", "Bea"]
+    assert t.antes_que(3) == 2 and t.antes_que(1) == 0
+    assert t.ultimo_sacado() is None
+    # Ana y Bea ya han sacado el de la primera ronda: le toca a Carlos.
+    t = Tombola([Turno(1, "Ana", 2, 1, 1, 1), Turno(2, "Bea", 1, 1, 1, 2), Turno(3, "Carlos", 0, 1, 0, 3)])
+    assert t.actual.nombre == "Carlos" and t.ultimo_sacado().nombre == "Bea"
+    assert t.siguiente_ronda() == [t.turnos[0], t.turnos[1]]
+
+
 def test_turnos_de_la_tombola(sesion, ajustes):
     r, js = preparar(sesion, ajustes)
     with pytest.raises(ErrorPartida, match="después del podio"):
         empezar_tombola(sesion, r)
     terminar_ceremonia(sesion, r)
     with pytest.raises(ErrorPartida, match="Primero empieza"):
-        marcar_recogido(sesion, r)
+        marcar_sacado(sesion, r)
+    with pytest.raises(ErrorPartida, match="ningún premio"):
+        deshacer_sacado(sesion, r)
     empezar_tombola(sesion, r)
     t = tombola(sesion, r)
     primero, segundo = t.turnos[0], t.turnos[1]
-    assert t.actual == primero and t.antes_que(segundo.jugador_id) == 1
+    assert t.actual.jugador_id == primero.jugador_id and t.antes_que(segundo.jugador_id) == 1
     assert any("tómbola" in a for a in paso_siguiente(sesion, r).avisos)
 
-    marcar_recogido(sesion, r)
+    marcar_sacado(sesion, r)
     t = tombola(sesion, r)
-    assert t.turnos[0].recogido and t.actual.jugador_id == segundo.jugador_id
-    assert t.antes_que(segundo.jugador_id) == 0
-    while not tombola(sesion, r).completa:
-        marcar_recogido(sesion, r)
+    assert t.turnos[0].sacados == 1 and t.actual.jugador_id == segundo.jugador_id
+    deshacer_sacado(sesion, r)  # se pulsó sin querer
+    assert tombola(sesion, r).actual.jugador_id == primero.jugador_id
+    for _ in range(20):
+        marcar_sacado(sesion, r)
+    t = tombola(sesion, r)
+    assert t.completa and t.sacados == 20 and all(x.completo for x in t.turnos)
     assert paso_siguiente(sesion, r).avisos == []
     with pytest.raises(ErrorPartida, match="todos los premios"):
-        marcar_recogido(sesion, r)
+        marcar_sacado(sesion, r)
 
 
 def test_los_ajustes_recalculan_la_tombola_hasta_que_empieza(sesion, ajustes):

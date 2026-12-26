@@ -8,6 +8,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.datastructures import UploadFile as ArchivoSubido
 from sqlmodel import Session, select
 
+from app.animales import animal_del_puesto
 from app.bd import obtener_sesion
 from app.config import Ajustes
 from app.fotos import ErrorFoto
@@ -17,6 +18,7 @@ from app.red import detectar_ip_local, url_publica
 
 plantillas = Jinja2Templates(directory=Path(__file__).resolve().parent / "templates")
 plantillas.env.globals["NOMBRES_ESTADO"] = NOMBRES_ESTADO
+plantillas.env.globals["animal_del_puesto"] = animal_del_puesto
 
 Sesion = Annotated[Session, Depends(obtener_sesion)]
 

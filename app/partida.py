@@ -166,11 +166,10 @@ def paso_siguiente(sesion: Session, regalingo: Regalingo) -> PasoSiguiente:
 
         bolsa = tombola(sesion, regalingo)
         if bolsa and not bolsa.completa:
-            faltan = len(bolsa.turnos) - bolsa.recogidos
             paso.avisos.append(
-                "Queda 1 jugador por sacar sus premios de la tómbola."
-                if faltan == 1
-                else f"Quedan {faltan} jugadores por sacar sus premios de la tómbola."
+                "Queda 1 premio por sacar en la tómbola."
+                if bolsa.quedan == 1
+                else f"Quedan {bolsa.quedan} premios por sacar en la tómbola."
             )
 
     return paso
